@@ -8,17 +8,17 @@ let passo = 0.30;           //distanza tra un anno e l'altro sul cerchio (in rad
 let scrollAccumulo = 0;     //serve per scorrere 
 
 //cerchio e anello aggiornati ogni frame da drawTimeline
-let tlCx, tlCy, tlR; //tl = timeline
-let xAnello;
+let tlCx, tlCy, tlR; //tl = timeline  sono le coordinate x,y e il raggio
+let xAnello; //
 
 function drawTimeline() {
   let top = headerHeight + margin;
   let bottom = height - margin;
 
-  tlR = (bottom - top) * 0.4;           //raggio: più è grande, meno è curva
+  tlR = (bottom - top) * 0.5;           //raggio: più è grande, meno è curva
   xAnello = width - margin - 50;        //l'anello sta vicino al bordo destro
   tlCx = xAnello + tlR;                 //il centro del cerchio è fuori dallo schermo
-  tlCy = top + (bottom - top) * 0.7;    //altezza dell'anello (0.5 = a metà)
+  tlCy = top + (bottom - top) * 0.5;    //altezza dell'anello (0.5 = a metà)
 
   //la rotella si avvicina piano piano all'anno scelto (animazione)
   ruota = lerp(ruota, annoSelezionato, 0.15);
