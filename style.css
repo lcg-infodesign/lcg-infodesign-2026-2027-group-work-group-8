@@ -10,10 +10,10 @@
   --testo-dimensione: 12px;
 
   /* libri e scaffali (in pixel) */
-  --libro-larghezza: 7px;
-  --libro-spazio: 2px;
+  --libro-larghezza: 8px;
+  --libro-spazio: 2.5px;
   --libro-altezza: 48px;
-  --tavola-spessore: 3px;
+  --tavola-spessore: 5px;
   --scaffale-spazio: 22px;
   --margine: 20px;
   --etichetta-larghezza: 190px;
