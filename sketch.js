@@ -1,7 +1,7 @@
 // 1 glifo (= 1 libro disegnato) rappresenta GLIFO_VALE libri del database
 let GLIFO_VALE = 50;
 
-// ---CATEGORIE BAN---
+// CATEGORIE BAN
 // A sx il valore di "reason_categories" del CSV e a dx il nome che viene sul sito
 let reasoncategories = {
   drug_or_alcohol_content: "DRUG OR ALCOHOL",
@@ -21,7 +21,7 @@ let reasonKeys = ["drug_or_alcohol_content", "language_profanity", "legal_compli
 ];
 
 
-// ---STATI---
+// STATI
 let state_names = {
   AL: "ALABAMA", AK: "ALASKA", AZ: "ARIZONA", AR: "ARKANSAS", CA: "CALIFORNIA",
   CO: "COLORADO", CT: "CONNECTICUT", DE: "DELAWARE", FL: "FLORIDA", GA: "GEORGIA",
@@ -140,14 +140,14 @@ function drawIntestazione() {
   let midY = margin+10;
 
   push();
-  // ---BARRA SUPERIORE---
+  // BARRA SUPERIORE
   noStroke();
   fill(green1);
   rect(0, 0, width, headerHeight);
 
   fill(255);
 
-  //titolo e sottotitolo
+  //TITOLO E SOTTOTITOLO
   push();
   textAlign(LEFT, BASELINE);
   textSize(22);
@@ -160,7 +160,7 @@ function drawIntestazione() {
   textSize(12);
   text("USA banned index archive", margin + titleW + 14, midY + 8);
 
-  //barra di ricerca
+  //BARRA DI RICERCA
   let searchX = width * 0.34;
   let searchW = width * 0.33;
   let searchH = 28;
@@ -173,7 +173,7 @@ function drawIntestazione() {
   textAlign(LEFT, CENTER);
   text("SEARCH", searchX + 12, midY);
 
-  //lente d'ingrandimento
+  //LENTE D'INGRANDIMENTO
   noFill();
   stroke(lineColor);
   strokeWeight(1.3);
@@ -182,7 +182,7 @@ function drawIntestazione() {
   circle(cx, cy, 9);
   line(cx + 3.5, cy + 3.5, cx + 7, cy + 7);
 
-  //menu a destra
+  //MENU A DESTRA
   noStroke();
   fill(255);
   textStyle(BOLD);
@@ -197,7 +197,7 @@ function drawIntestazione() {
   }
 
 
-  // ---BARRA INFERIORE---
+  // BARRA INFERIORE
   //linee sopra e sotto la barra
   stroke(lineColor);
   strokeWeight(1);
@@ -226,7 +226,7 @@ function buildScaffali(){
 }
 
 
-//Libreria della visione d'insieme per motivazione di censuea
+//LIBRERIA VISIONE D'INSIEME per motivazione di censura
 function buildLibreriaMotivazioni(){
   //per ogni libro, con book_id, segno quali motivazioni ha avuto
   let bookReasonsById = {};
@@ -234,14 +234,15 @@ function buildLibreriaMotivazioni(){
 
   for (let i = 0; i < rows.length; i++) {
     let r = rows[i];
+    if (r.year > annoSelezionato) continue; // compaiono solo i libri fino all'anno scelto (continue= salta al prossimo giro)
     if (r.reasons.length === 0) continue; //i libri senza motivazione non contano
 
-    if (bookReasonsById[r.id] === undefined) { //se il libro non c'è ancora, lo creo
+    if (bookReasonsById[r.id] === undefined) { //cerca la scheda di questo libro ma se il libro non c'è ancora(undefined), lo creo. Se esiste già, questo blocco viene saltato e si usa la scheda che c'è
       bookReasonsById[r.id] = {};
       bookIds.push(r.id);
-    }
+    } // così ogni libro ha una sola scheda anche se compare su più righe.
     for (let k = 0; k < r.reasons.length; k++) {
-      bookReasonsById[r.id][r.reasons[k]] = true; //segno la motivazione, se c'era già resta true
+      bookReasonsById[r.id][r.reasons[k]] = true; //segno la motivazione, se c'era già resta true e non cambia niente. Così ogni motivazione si conta una volta sola per libro, anche se è stato censurato più volte per lo stesso motivo.
     }
   }
 
@@ -354,70 +355,61 @@ function drawLibreriaMotivazioni() {
   pop();
 }
 
-// --- TIMELINE ---
 
+// TIMELINE
 function drawTimeline() {
   let top = headerHeight + margin;
   let bottom = height - margin;
 
-  tlR = (bottom - top) * 0.4;           //raggio: più è grande, meno è curva
+  tlR = (bottom - top) * 0.5;           //raggio (più è grande meno è curva)
   xAnello = width - margin - 50;        //l'anello sta vicino al bordo destro
   tlCx = xAnello + tlR;                 //il centro del cerchio è fuori dallo schermo
-  tlCy = top + (bottom - top) * 0.7;    //altezza dell'anello (0.5 = a metà)
+  tlCy = top + (bottom - top) * 0.5;    //altezza dell'anello (0.5 = a metà)
 
-  //la rotella si avvicina piano piano all'anno scelto (animazione)
-  ruota = lerp(ruota, annoSelezionato, 0.15);
+  //la rotella si avvicina piano piano all'anno scelto (funzione di p5js)
+  ruota = lerp(ruota, annoSelezionato, 0.15); 
 
   push();
   //cerchio
   noFill();
   stroke(255);
   strokeWeight(1);
-  circle(tlCx, tlCy, tlR * 2);
+  circle(tlCx, tlCy, tlR * 2); // tlR * 2= diametro
 
   //anni sul cerchio
   for (let anno = annoInizio; anno <= annoFine; anno++) {
-    if (abs(anno - ruota) < 0.5) continue; //quello davanti all'anello lo scrivo dopo
 
     let a = annoAngolo(anno);
-    if (abs(a - PI) > HALF_PI) continue;   //troppo lontano: sarebbe fuori dallo schermo
+    if (abs(a - PI) > HALF_PI) continue;  //calcola l'angolo in cui si trova sul cerchio (se è troppo lontano sarebbe fuori dallo schermo)
 
     let x = tlCx + tlR * cos(a);
-    let y = tlCy + tlR * sin(a);
+    let y = tlCy + tlR * sin(a); //Convertono le coordinate da radianti a x e y per disegnarli nell'anello
 
     //pallino
     noStroke();
     fill(255);
-    circle(x, y, 7);
+    circle(x, y, 13);
 
     //anno a sinistra del pallino
-    fill(180);
-    textStyle(NORMAL);
+    fill(255);
+    textStyle(BOLD);
     textSize(12);
     textAlign(RIGHT, CENTER);
     text(anno, x - 12, y);
   }
 
-  //anello fermo (riempito col colore di sfondo, così il cerchio non ci passa dentro)
+  //anello fermo per capire in che hanno siamo  
   stroke(255);
   strokeWeight(1);
   fill(green2);
   circle(xAnello, tlCy, 18);
 
-  //anno scelto a sinistra dell'anello
-  noStroke();
-  fill(255);
-  textStyle(BOLD);
-  textSize(15);
-  textAlign(RIGHT, CENTER);
-  text(annoSelezionato, xAnello - 20, tlCy);
-  pop();
 }
 
-//anno -> angolo sul cerchio
-//l'anno davanti all'anello sta a PI (a sinistra del centro), quelli dopo scendono, quelli prima salgono
+//da l'angolo sull'anello in base all'anno
 function annoAngolo(anno) {
-  return PI - (anno - ruota) * passo;
+  return PI - (anno - ruota) * passo;//l'anno davanti all'anello sta a PI (a sinistra del centro) quindi quelli dopo scendono e quelli prima salgono
+
 }
 
 //restituisce l'anno sotto il mouse (pallino o scritta), oppure null
@@ -438,7 +430,7 @@ function sopraTimeline() {
   return annoSottoMouse() !== null;
 }
 
-//click su un anno: diventa quello scelto e la rotella gira fino a portarlo all'anello
+//scelgo un anno e la rotella gira fino a portarmi lì nell'anello
 function updateTimeline() {
   let anno = annoSottoMouse();
   if (anno !== null && anno !== annoSelezionato) {
@@ -447,7 +439,7 @@ function updateTimeline() {
   }
 }
 
-//true se il mouse è nella colonna della linea del tempo (per la rotellina)
+//true se il mouse è nella colonna della linea del tempo 
 function vicinoRuota() {
   return mouseX > width - margin - timeline && mouseY > headerHeight;
 }
@@ -490,16 +482,7 @@ function mouseWheel(event) {
   //se il mouse si trova nella zona della timeline, scorre la timeline
   if (mouseX > width-timeline) {
     scrollTimeline(event.delta);
-  } else {
-    //altrimenti scorre la libreria verticale
-    let libTop = headerHeight + margin;
-    let libBottom = height - margin;
-    let libHeight = (libBottom - libTop) *5;
-    let maxScroll = max(0, libHeight - (height - libTop - margin));
-
-    scrollY += event.delta * 0.5; //per regolare la velocità di scorrimento (es. moltiplicatore 0.5)
-    scrollY = constrain(scrollY, 0, maxScroll); //impedisce di scrollare oltre certi limiti
-  }
+  } 
   return false; //la pagina non scorre se muovo la rotella del tempo
 }
 
