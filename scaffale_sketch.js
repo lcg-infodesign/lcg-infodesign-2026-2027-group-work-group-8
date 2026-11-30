@@ -29,8 +29,7 @@ let colMultiple = "#c69bd1"; //più contesti insieme
 
 // elementi stile messi in style.css che vengono poi letti da loadStyle
 let margin, labelWidth, bookWidth, bookGap, shelfHeight, labelSize;
-let fontFamily;
-let canelaRegular, canelaBold;
+let fontFamily, canelaRegular, canelaBold;
 
 //dichiarazione
 let headerHeight = 100;
@@ -46,9 +45,9 @@ let libri = [];         //libri della categoria messi in ordine alfabetico
 let lettere = [];       //le lettere sullo scaffale
 
 //misure della libreria
-let rowH = 52;          //altezza di una riga di scaffale (libri + tavola)
-let markerW = 34;       //spazio occupato dalla lettera prima di ogni gruppo
-let bookMinH = 14;      //altezza del libro con una sola censura
+let rowH = 70;          //altezza di una riga di scaffale (libri + tavola)
+let letteraW = 34;       //spazio occupato dalla lettera prima di ogni gruppo
+let bookMinH = 40;      //altezza del libro con una sola censura
 let areaLeft = 0;       //dove iniziano i libri
 let areaRight = 0;      //dove finiscono i libri
 let nRighe = 1;         //quante righe di scaffale servono
@@ -61,6 +60,7 @@ let legendH = 70;
 //pulsanti per i click
 let backButton = { x: 0, y: 0, w: 0, h: 0 };
 let guideButton = { x: 0, y: 0, w: 0, h: 0 };
+let hoverIndietro = false; //true se il mouse è sopra il pulsante indietro
 
 //LINEA DEL TEMPO 
 let annoInizio = 2000;
@@ -118,7 +118,8 @@ async function setup() {
       id: data.getString(row, "book_id"),
       title: (data.getString(row, "book_title") || "").trim(),
       reasons: reasons,
-      context: context
+      context: context,
+      year: year //serve alla linea del tempo
     });
   }
 
@@ -130,6 +131,13 @@ async function setup() {
   //nome da mostrare
   selectedName = reasoncategories[selectedLibreria];
 
+  //anno passato nell'URL dalla libreria principale
+  let annoUrl = parseInt(new URLSearchParams(window.location.search).get("anno"));
+  if (!isNaN(annoUrl)) {
+    annoSelezionato = constrain(annoUrl, annoInizio, annoFine);
+    ruota = annoSelezionato; //la rotella parte già sull'anno giusto
+  }
+
   buildLibri();
   layoutLibri();
 }
@@ -140,20 +148,19 @@ function draw() {
   noStroke();
   textAlign(LEFT, BOTTOM);
 
-  //prima la libreria, poi tutto il resto sopra: così quando si scorre i libri passano sotto il titolo e l'intestazione
+  //prima la libreria, poi tutto il resto sopra, così quando si scorre i libri passano sotto il titolo e l'intestazione
   drawLibreria();
   drawTitoloScaffale();
   drawLegenda();
   drawIntestazione();
+  drawTimeline();
 
   //compare la mano sopra i pulsanti
-  if (sopraBottone(backButton) || sopraBottone(guideButton)) {
+  if (sopraBottone(backButton) || sopraBottone(guideButton) || sopraTimeline()) {
     cursor(HAND);
   } else {
     cursor(ARROW);
   }
-  
-  cursor(hoveredIndietro ? HAND : ARROW); //compare la mano quando puoi cliccare
 }
 
 //serve a ridimensionare il canvas quando si ridimensiona la finestra del browser
@@ -237,6 +244,8 @@ function drawIntestazione() {
   noStroke();
   triangle (margin+9, midY+48, margin+17, midY+44, margin+17, midY+52);
 
+  backButton = { x: margin, y: midY + 36, w: 28, h: 24 };
+
   hoverIndietro = mouseX > margin && mouseX < margin+28 &&
     mouseY > midY+36 && mouseY < midY+36+24;
 
@@ -257,18 +266,28 @@ function drawIntestazione() {
   fill(255);
   triangle (width-margin, midY+51, width-margin-10, midY+51, width-margin-5, midY+43);
 
+  //area cliccabile
+  let testoGuidaW = textWidth("GUIDE TO VISUAL DECODING");
+  let btnW = testoGuidaW + 30;
+  let btnX = width - margin - btnW; 
+  let btnY = midY + 33;
+  let btnH = 30;
+  
+  guideButton = { x: btnX, y: btnY, w: btnW, h: btnH };
+
   pop();
 }
 
 function buildLibri() {
-  // per ogni libro (book_id) raccolgo titolo, numero di censure, contesti e motivazioni, su tutte le sue righe
+  // per ogni libro (book_id) metto insieme titolo, numero di censure, contesti e motivazioni, su tutte le sue righe
   let libriById = {};
   let ids = []; //elenco dei book_id incontrati
 
   for (let i = 0; i < rows.length; i++) {
     let r = rows[i];
+    if (r.year > annoSelezionato) continue; //linea del tempo: solo le censure fino all'anno scelto
     if (libriById[r.id] === undefined) { //se il libro non c'è ancora, lo creo
-      libriById[r.id] = { id: r.id, title: r.title, nBans: 0, tipi: {}, motivi: {} };
+      libriById[r.id] = {id: r.id, title: r.title, nBans: 0, tipi: {}, motivi: {}};
       ids.push(r.id);
     }
     let libro = libriById[r.id];
@@ -287,7 +306,7 @@ function buildLibri() {
   for (let i = 0; i < ids.length; i++) {
     let libro = libriById[ids[i]];
 
-    // quante motivazioni ha il libro?
+    //quante motivazioni ha il libro?
     let nMot = 0;
     for (let k = 0; k < reasonKeys.length; k++) {
       if (libro.motivi[reasonKeys[k]] === true) {
@@ -295,7 +314,7 @@ function buildLibri() {
       }
     }
 
-    // "unspecified" conta solo se è l'unica motivazione del libro (come nella home)
+    // "unspecified" conta solo se è l'unica motivazione del libro
     let dentro = false;
     if (selectedLibreria === "unspecified") {
       dentro = (libro.motivi["unspecified"] === true && nMot === 1);
@@ -304,13 +323,13 @@ function buildLibri() {
     }
     if (dentro === false) continue;
 
-    //lettera dello scaffale: la prima del titolo, oppure # per numeri e simboli
-    let primo = libro.title.charAt(0).toUpperCase();
+    //lettera dello scaffale, che indica la prima lettera del titolo. (# se inizia per simboli o numeri)
+    let primo = libro.title.charAt(0).toUpperCase(); //per rendere la prima lettera del titolo maiuscola
     libro.lettera = "#";
     if (primo >= "A" && primo <= "Z") {
       libro.lettera = primo;
     }
-    libro.chiave = libro.lettera + "|" + libro.title.toLowerCase(); //serve a ordinare
+    libro.chiave = libro.lettera + "|" + libro.title.toLowerCase(); //serve a ordinare creando una chiave univoca per libro
 
     //colore: in base ai contesti in cui è stato censurato
     let nTipi = 0;
@@ -337,7 +356,7 @@ function buildLibri() {
   }
 
   // altezza: più censure ha avuto il libro, più è alto, in scala logaritmica, perché pochi libri hanno moltissime censure
-  let bookMaxH = rowH - shelfHeight - 6;
+  let bookMaxH = rowH - shelfHeight - 10;
   for (let i = 0; i < libri.length; i++) {
     let t = 0;
     if (maxBans > 1) {
@@ -346,7 +365,7 @@ function buildLibri() {
     libri[i].h = bookMinH + (bookMaxH - bookMinH) * t;
   }
 
-  // ordine alfabetico, insertion sort: prende un libro alla volta e lo infila al posto giusto
+  // ordine alfabetico, insertion sort. Ogni lettera iniziale di un libro viene confrontata con le precedenti
   for (let i = 1; i < libri.length; i++) {
     let corrente = libri[i];
     let j = i - 1;
@@ -373,15 +392,15 @@ function layoutLibri() {
   for (let i = 0; i < libri.length; i++) {
     let libro = libri[i];
 
-    // nuova lettera: la scrivo e lascio un po' di spazio prima del gruppo
+    // nuova lettera, la scrivo e lascio un po' di spazio prima del gruppo
     if (libro.lettera !== letteraCorrente) {
       letteraCorrente = libro.lettera;
-      if (x + markerW + slot > areaRight) { //la lettera e il primo libro devono stare sulla stessa riga
+      if (x + letteraW + slot > areaRight) { //la lettera e il primo libro devono stare sulla stessa riga
         riga = riga + 1;
         x = areaLeft;
       }
-      lettere.push({ lettera: libro.lettera, x: x + markerW / 2, riga: riga });
-      x = x + markerW;
+      lettere.push({ lettera: libro.lettera, x: x + letteraW / 2, riga: riga });
+      x = x + letteraW;
     }
 
     // se il libro non entra, va a capo
@@ -414,25 +433,36 @@ function shelfTopY() {
 }
 
 function drawLibreria() {
+  //dove inizia la libreria
+  let baseTop = headerHeight + margin + 46;
   let top = shelfTopY();
   let bottom = height - margin;
-  let visibleH = bottom - top;
-  let contentH = shelfHeight + nRighe * rowH; //altezza totale della libreria
+  let visibleH = bottom - baseTop;
 
-  //scorrimento verticale: non si può andare oltre l'inizio e la fine
+  if (nRighe <= 7) {
+    //se ci sono 7 righe o meno, si vedono 7 scaffali
+    nRighe = 7;
+  }
+  rowH = (visibleH - shelfHeight) / 7;
+
+  //se la legenda è aperta, tutto si sposta in basso
+  let extraLegenda = legendaAperta ? legendH : 0;
+  let contentH = shelfHeight * 2 + nRighe * rowH + extraLegenda; //altezza libreria
+
+  //scorrimento verticale, non si può andare oltre l'inizio e la fine
   let maxScroll = max(0, contentH - visibleH);
   scrollY = constrain(scrollY, 0, maxScroll);
 
   let shelfRight = width - margin - timeline;
-  let bookMaxH = rowH - shelfHeight - 6;
 
   push();
 
-  //cornice della libreria: bordo sinistro, destro e superiore
+  //cornice della libreria: bordo sinistro, destro e superiore (2)
   stroke(lineColor);
   fill(green1);
-  rect(margin, top - scrollY, shelfHeight, contentH);
-  rect(shelfRight - shelfHeight, top - scrollY, shelfHeight, contentH);
+  rect(margin, top - scrollY, shelfHeight, contentH - extraLegenda - shelfHeight);
+  rect(shelfRight - shelfHeight, top - scrollY, shelfHeight, contentH - extraLegenda - shelfHeight);
+  rect(margin - shelfHeight, top - scrollY - shelfHeight, shelfRight - margin + 2 * shelfHeight, shelfHeight);
   rect(margin + shelfHeight, top - scrollY, shelfRight - margin - 2 * shelfHeight, shelfHeight);
 
   //quali righe sono visibili (le altre non vengono disegnate)
@@ -440,24 +470,30 @@ function drawLibreria() {
   let ultimaRiga = min(nRighe - 1, ceil((scrollY + visibleH) / rowH));
 
   //tavole
+  let boardY;
   for (let r = primaRiga; r <= ultimaRiga; r++) {
-    let boardY = top - scrollY + shelfHeight + r * rowH + rowH - shelfHeight;
+    boardY = top - scrollY + shelfHeight + r * rowH + rowH - shelfHeight;
     stroke(lineColor);
     fill(green1);
     rect(margin + shelfHeight, boardY, shelfRight - margin - 2 * shelfHeight, shelfHeight);
   }
+  //margine inferiore
+  rect(margin - shelfHeight, boardY + shelfHeight, shelfRight - margin + 2 * shelfHeight, shelfHeight);
 
-  //libri: ognuno poggia sulla tavola della sua riga
+  //libri
   noStroke();
   for (let i = 0; i < libri.length; i++) {
     let libro = libri[i];
     if (libro.riga < primaRiga || libro.riga > ultimaRiga) continue;
     let boardY = top - scrollY + shelfHeight + libro.riga * rowH + rowH - shelfHeight;
     fill(libro.colore);
-    rect(libro.x, boardY - libro.h, bookWidth, libro.h);
+    rect(libro.x, boardY - libro.h - 2, bookWidth, libro.h, 2);
+    fill(green1);
+    rect(libro.x + 1, boardY + 5 - libro.h, bookWidth - 2, 3);
+    rect(libro.x, boardY - libro.h / 3, bookWidth, 8);
   }
 
-  //lettere: poggiano sulla tavola, a sinistra del loro gruppo di libri
+  //lettere
   fill(255);
   textFont(canelaRegular);
   textSize(18);
@@ -466,20 +502,14 @@ function drawLibreria() {
     let l = lettere[i];
     if (l.riga < primaRiga || l.riga > ultimaRiga) continue;
     let boardY = top - scrollY + shelfHeight + l.riga * rowH + rowH - shelfHeight;
-    text(l.lettera, l.x, boardY - 3);
+    text(l.lettera, l.x, boardY);
   }
-
-  //copro la parte sotto il titolo e il margine in basso, così i libri scorrono "dentro" la libreria
-  noStroke();
-  fill(green2);
-  rect(0, headerHeight, width, top - headerHeight);
-  rect(0, bottom, width, margin);
 
   pop();
 }
 
 function drawTitoloScaffale() {
-  let baseY = titleTopY() + 34;
+  let baseY = titleTopY() + 41 - scrollY;
 
   push();
   noStroke();
@@ -495,7 +525,7 @@ function drawTitoloScaffale() {
   pop();
 }
 
-//legenda del glifo, sotto l'intestazione (compare cliccando la freccina)
+//legenda del glifo sotto l'intestazione
 function drawLegenda() {
   if (legendaAperta === false) return;
 
@@ -556,13 +586,148 @@ function drawLegenda() {
   pop();
 }
 
+// TIMELINE
+function drawTimeline() {
+  let top = headerHeight + margin;
+  let bottom = height - margin;
+
+  tlR = (bottom - top) * 0.5;           //raggio (più è grande meno è curva)
+  xAnello = width - margin - 50;        //l'anello sta vicino al bordo destro
+  tlCx = xAnello + tlR;                 //il centro del cerchio è fuori dallo schermo
+  tlCy = top + (bottom - top) * 0.5;    //altezza dell'anello (0.5 = a metà)
+
+  //la rotella si avvicina piano piano all'anno scelto (funzione di p5js)
+  ruota = lerp(ruota, annoSelezionato, 0.15); 
+
+  push();
+  //cerchio
+  noFill();
+  stroke(255);
+  strokeWeight(1);
+  circle(tlCx, tlCy, tlR * 2); // tlR * 2= diametro
+
+  //anni sul cerchio
+  for (let anno = annoInizio; anno <= annoFine; anno++) {
+
+    let a = annoAngolo(anno);
+    if (abs(a - PI) > HALF_PI) continue;  //calcola l'angolo in cui si trova sul cerchio (se è troppo lontano sarebbe fuori dallo schermo)
+
+    let x = tlCx + tlR * cos(a);
+    let y = tlCy + tlR * sin(a); //Convertono le coordinate da radianti a x e y per disegnarli nell'anello
+
+    //pallino
+    noStroke();
+    fill(255);
+    circle(x, y, 13);
+
+    //anno a sinistra del pallino
+    fill(255);
+    textStyle(BOLD);
+    textSize(12);
+    textAlign(RIGHT, CENTER);
+    text(anno, x - 12, y);
+  }
+
+  //anello fermo per capire in che hanno siamo  
+  stroke(255);
+  strokeWeight(1);
+  fill(green2);
+  circle(xAnello, tlCy, 18);
+  pop();
+}
+
+//da l'angolo sull'anello in base all'anno
+function annoAngolo(anno) {
+  return PI - (anno - ruota) * passo;//l'anno davanti all'anello sta a PI (a sinistra del centro) quindi quelli dopo scendono e quelli prima salgono
+
+}
+
+//restituisce l'anno sotto il mouse (pallino o scritta), oppure null
+function annoSottoMouse() {
+  for (let anno = annoInizio; anno <= annoFine; anno++) {
+    let a = annoAngolo(anno);
+    if (abs(a - PI) > HALF_PI) continue;
+
+    let x = tlCx + tlR * cos(a);
+    let y = tlCy + tlR * sin(a);
+    if (mouseX > x - 50 && mouseX < x + 10 && abs(mouseY - y) < 10) return anno;
+  }
+  return null;
+}
+
+//true se il mouse è sopra un anno (usata da sketch.js per la manina e il click)
+function sopraTimeline() {
+  return annoSottoMouse() !== null;
+}
+
+//scelgo un anno e la rotella gira fino a portarmi lì nell'anello
+function updateTimeline() {
+  let anno = annoSottoMouse();
+  if (anno !== null && anno !== annoSelezionato) {
+    annoSelezionato = anno;
+    buildScaffali(); //ricalcola i conteggi solo quando l'anno cambia
+  }
+}
+
+//rotellina: giù = anno dopo, su = anno prima
+function scrollTimeline(delta) {
+  scrollAccumulo += delta;
+  if (abs(scrollAccumulo) < 60) return; //i trackpad mandano tanti scatti piccoli: ne sommo un po' prima di cambiare anno
+
+  let anno = constrain(annoSelezionato + (scrollAccumulo > 0 ? 1 : -1), annoInizio, annoFine);
+  scrollAccumulo = 0;
+  if (anno !== annoSelezionato) {
+    annoSelezionato = anno;
+    buildScaffali();
+  }
+}
+
+
+function mouseWheel(event) {
+  //nella colonna della linea del tempo la rotellina cambia anno
+  if (mouseX > width - timeline) {
+    scrollTimeline(event.delta);
+  } else {
+    //altrimenti fa scorrere la libreria (drawLibreria la tiene dentro i limiti)
+    scrollY = scrollY + event.delta;
+  }
+  
+  //scorrimetno libreria
+  scrollY += event.deltaY;
+  return false; // Evita lo scroll dell'intera pagina web
+}
+
+function buildScaffali() {
+  buildLibri();
+  layoutLibri();
+}
+
 function mousePressed(){
-  //controllo se l'utente ha cliccato sul pulsante indietro
-  if (hoverIndietro) {
-    //torna alla pagina principale
-    window.location.href = 'index.html';
+  //click su un anno della linea del tempo
+  if (sopraTimeline()) {
+    updateTimeline();
     return;
   }
+  //controllo se l'utente ha cliccato sul pulsante indietro
+  if (hoverIndietro) {
+    //torna alla pagina principale, con lo stesso anno
+    window.location.href = 'index.html?anno=' + annoSelezionato;
+    return;
+  }
+
+  //controllo se l'utente ha cliccato sulla freccia della legenda
+  if (
+    mouseX >= guideButton.x &&
+    mouseX <= guideButton.x + guideButton.w &&
+    mouseY >= guideButton.y &&
+    mouseY <= guideButton.y + guideButton.h
+  ) {
+    legendaAperta = !legendaAperta;
+  }
+}
+
+function sopraBottone(b) {
+  return mouseX >= b.x && mouseX <= b.x + b.w && mouseY >= b.y && mouseY <= b.y + b.h;
 }
 
 

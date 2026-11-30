@@ -50,7 +50,6 @@ let hoveredId = null;
 let rows = [];                  //una voce per ogni riga valida del CSV {id, reasons, state}
 let shelves = [];               //gli scaffali da disegnare {key, label, count}
 const VISIBLE_SHELVES = 10;     //altezza di uno scaffale è sempre altezza libreria / 10
-let scrollY = 0;                //scorrimento verticale della libreria
 let labelZone = null;           //spazio a destra per i nomi
 
 //LINEA DEL TEMPO 
@@ -105,6 +104,13 @@ async function setup() {
       state: (data.getString(row, "state_or_province") || "").trim(),
       year: year //serve alla linea del tempo
     });
+  }
+
+  //anno passato nell'URL (quando si torna indietro dallo scaffale)
+  let annoUrl = parseInt(new URLSearchParams(window.location.search).get("anno"));
+  if (!isNaN(annoUrl)) {
+    annoSelezionato = constrain(annoUrl, annoInizio, annoFine);
+    ruota = annoSelezionato; //la rotella parte già sull'anno giusto
   }
 
   buildScaffali();
@@ -473,7 +479,7 @@ function mousePressed() {
   }
 
   //nuovo URL
-  let newURL = `scaffale.html?reason=${encodeURIComponent(hoveredId)}`;
+  let newURL = `scaffale.html?reason=${encodeURIComponent(hoveredId)}&anno=${annoSelezionato}`; 
   console.log(newURL);
   window.location.href = newURL;
 }
