@@ -480,8 +480,7 @@ function mousePressed() {
   }
 
   //nuovo URL
-  let newURL = `scaffale.html?reason=${encodeURIComponent(hoveredId)}&anno=${annoSelezionato}`; 
-  console.log(newURL);
+let newURL = `scaffale.html?reason=${encodeURIComponent(hoveredId)}&anno=${annoSelezionato}`; 
   window.location.href = newURL;
 }
 
