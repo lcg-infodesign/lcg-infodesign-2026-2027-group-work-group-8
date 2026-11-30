@@ -61,6 +61,7 @@ let legendH = 70;
 //pulsanti per i click
 let backButton = { x: 0, y: 0, w: 0, h: 0 };
 let guideButton = { x: 0, y: 0, w: 0, h: 0 };
+let hoverIndietro = false; //true se il mouse è sopra il pulsante indietro
 
 //LINEA DEL TEMPO 
 let annoInizio = 2000;
@@ -118,7 +119,8 @@ async function setup() {
       id: data.getString(row, "book_id"),
       title: (data.getString(row, "book_title") || "").trim(),
       reasons: reasons,
-      context: context
+      context: context,
+      year: year //serve alla linea del tempo
     });
   }
 
@@ -129,6 +131,13 @@ async function setup() {
   selectedLibreria = new URLSearchParams(window.location.search).get("reason");
   //nome da mostrare
   selectedName = reasoncategories[selectedLibreria];
+
+  //anno passato nell'URL dalla libreria principale
+  let annoUrl = parseInt(new URLSearchParams(window.location.search).get("anno"));
+  if (!isNaN(annoUrl)) {
+    annoSelezionato = constrain(annoUrl, annoInizio, annoFine);
+    ruota = annoSelezionato; //la rotella parte già sull'anno giusto
+  }
 
   buildLibri();
   layoutLibri();
@@ -145,15 +154,12 @@ function draw() {
   drawTitoloScaffale();
   drawLegenda();
   drawIntestazione();
+  drawTimeline();
 
-  //compare la mano sopra i pulsanti
-  if (sopraBottone(backButton) || sopraBottone(guideButton)) {
-    cursor(HAND);
-  } else {
-    cursor(ARROW);
-  }
-  
-  cursor(hoveredIndietro ? HAND : ARROW); //compare la mano quando puoi cliccare
+  //compare la mano sopra il pulsante indietro o sopra un anno della linea del tempo
+  if (hoverIndietro || sopraTimeline()) {
+    cursor(HAND);} 
+    else {cursor(ARROW);}
 }
 
 //serve a ridimensionare il canvas quando si ridimensiona la finestra del browser
@@ -267,6 +273,7 @@ function buildLibri() {
 
   for (let i = 0; i < rows.length; i++) {
     let r = rows[i];
+    if (r.year > annoSelezionato) continue; //linea del tempo: solo le censure fino all'anno scelto
     if (libriById[r.id] === undefined) { //se il libro non c'è ancora, lo creo
       libriById[r.id] = { id: r.id, title: r.title, nBans: 0, tipi: {}, motivi: {} };
       ids.push(r.id);
@@ -557,11 +564,130 @@ function drawLegenda() {
 }
 
 function mousePressed(){
+  //click su un anno della linea del tempo
+  if (sopraTimeline()) {
+    updateTimeline();
+    return;
+  }
+
   //controllo se l'utente ha cliccato sul pulsante indietro
   if (hoverIndietro) {
-    //torna alla pagina principale
-    window.location.href = 'index.html';
+    //torna alla pagina principale, con lo stesso anno
+    window.location.href = 'index.html?anno=' + annoSelezionato;
     return;
+  }
+}
+
+function mouseWheel(event) {
+  //nella colonna della linea del tempo la rotellina cambia anno
+  if (mouseX > width - timeline) {
+    scrollTimeline(event.delta);
+  } else {
+    //altrimenti fa scorrere la libreria (drawLibreria la tiene dentro i limiti)
+    scrollY = scrollY + event.delta;
+  }
+  return false; //la pagina del browser non scorre
+}
+
+//quando cambia l'anno ricalcolo i libri dello scaffale e la loro posizione
+function buildScaffali() {
+  buildLibri();
+  layoutLibri();
+}
+
+// TIMELINE
+function drawTimeline() {
+  let top = headerHeight + margin;
+  let bottom = height - margin;
+
+  tlR = (bottom - top) * 0.5;           //raggio (più è grande meno è curva)
+  xAnello = width - margin - 50;        //l'anello sta vicino al bordo destro
+  tlCx = xAnello + tlR;                 //il centro del cerchio è fuori dallo schermo
+  tlCy = top + (bottom - top) * 0.5;    //altezza dell'anello (0.5 = a metà)
+
+  //la rotella si avvicina piano piano all'anno scelto (funzione di p5js)
+  ruota = lerp(ruota, annoSelezionato, 0.15); 
+
+  push();
+  //cerchio
+  noFill();
+  stroke(255);
+  strokeWeight(1);
+  circle(tlCx, tlCy, tlR * 2); // tlR * 2= diametro
+
+  //anni sul cerchio
+  for (let anno = annoInizio; anno <= annoFine; anno++) {
+
+    let a = annoAngolo(anno);
+    if (abs(a - PI) > HALF_PI) continue;  //calcola l'angolo in cui si trova sul cerchio (se è troppo lontano sarebbe fuori dallo schermo)
+
+    let x = tlCx + tlR * cos(a);
+    let y = tlCy + tlR * sin(a); //Convertono le coordinate da radianti a x e y per disegnarli nell'anello
+
+    //pallino
+    noStroke();
+    fill(255);
+    circle(x, y, 13);
+
+    //anno a sinistra del pallino
+    fill(255);
+    textStyle(BOLD);
+    textSize(12);
+    textAlign(RIGHT, CENTER);
+    text(anno, x - 12, y);
+  }
+
+  //anello fermo per capire in che hanno siamo  
+  stroke(255);
+  strokeWeight(1);
+  fill(green2);
+  circle(xAnello, tlCy, 18);
+  pop();
+}
+
+//da l'angolo sull'anello in base all'anno
+function annoAngolo(anno) {
+  return PI - (anno - ruota) * passo;//l'anno davanti all'anello sta a PI (a sinistra del centro) quindi quelli dopo scendono e quelli prima salgono
+
+}
+
+//restituisce l'anno sotto il mouse (pallino o scritta), oppure null
+function annoSottoMouse() {
+  for (let anno = annoInizio; anno <= annoFine; anno++) {
+    let a = annoAngolo(anno);
+    if (abs(a - PI) > HALF_PI) continue;
+
+    let x = tlCx + tlR * cos(a);
+    let y = tlCy + tlR * sin(a);
+    if (mouseX > x - 50 && mouseX < x + 10 && abs(mouseY - y) < 10) return anno;
+  }
+  return null;
+}
+
+//true se il mouse è sopra un anno (usata da sketch.js per la manina e il click)
+function sopraTimeline() {
+  return annoSottoMouse() !== null;
+}
+
+//scelgo un anno e la rotella gira fino a portarmi lì nell'anello
+function updateTimeline() {
+  let anno = annoSottoMouse();
+  if (anno !== null && anno !== annoSelezionato) {
+    annoSelezionato = anno;
+    buildScaffali(); //ricalcola i conteggi solo quando l'anno cambia
+  }
+}
+
+//rotellina: giù = anno dopo, su = anno prima
+function scrollTimeline(delta) {
+  scrollAccumulo += delta;
+  if (abs(scrollAccumulo) < 60) return; //i trackpad mandano tanti scatti piccoli: ne sommo un po' prima di cambiare anno
+
+  let anno = constrain(annoSelezionato + (scrollAccumulo > 0 ? 1 : -1), annoInizio, annoFine);
+  scrollAccumulo = 0;
+  if (anno !== annoSelezionato) {
+    annoSelezionato = anno;
+    buildScaffali();
   }
 }
 

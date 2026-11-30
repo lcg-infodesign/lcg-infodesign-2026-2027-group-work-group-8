@@ -107,6 +107,13 @@ async function setup() {
     });
   }
 
+    //anno passato nell'URL (quando si torna indietro dallo scaffale)
+    let annoUrl = parseInt(new URLSearchParams(window.location.search).get("anno"));
+    if (!isNaN(annoUrl)) {
+      annoSelezionato = constrain(annoUrl, annoInizio, annoFine);
+      ruota = annoSelezionato; //la rotella parte già sull'anno giusto
+    }
+
   buildScaffali();
 
   createCanvas(windowWidth, windowHeight);
@@ -473,7 +480,7 @@ function mousePressed() {
   }
 
   //nuovo URL
-  let newURL = `scaffale.html?reason=${encodeURIComponent(hoveredId)}`;
+  let newURL = `scaffale.html?reason=${encodeURIComponent(hoveredId)}&anno=${annoSelezionato}`; 
   console.log(newURL);
   window.location.href = newURL;
 }
