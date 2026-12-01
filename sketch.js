@@ -418,7 +418,7 @@ function annoAngolo(anno) {
 
 }
 
-//restituisce l'anno sotto il mouse (pallino o scritta), oppure null
+//restituisce l'anno sotto il mouse (pallino o scritta) oppure null
 function annoSottoMouse() {
   for (let anno = annoInizio; anno <= annoFine; anno++) {
     let a = annoAngolo(anno);
@@ -464,7 +464,7 @@ function scrollTimeline(delta) {
 }
 
 function mousePressed() {
-  //timeline
+  //TIMELINE
   if (sopraTimeline()) {
     updateTimeline();
     return;
@@ -478,7 +478,7 @@ function mousePressed() {
     return; // se si clicca fuori dagli scaffali non succede nulla
   }
 
-  //nuovo URL
+  //collegamento alla pagina scaffale.html con la motivazione e l'anno selezionato
   let newURL = `scaffale.html?reason=${encodeURIComponent(hoveredId)}&anno=${annoSelezionato}`; 
   console.log(newURL);
   window.location.href = newURL;
