@@ -1,0 +1,14 @@
+/* Intro: la pagina è solo un canvas a tutto schermo */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #17312a;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: block;
+}
