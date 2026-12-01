@@ -106,11 +106,11 @@ async function setup() {
     });
   }
 
-  //anno passato nell'URL (quando si torna indietro dallo scaffale)
-  let annoUrl = parseInt(new URLSearchParams(window.location.search).get("anno"));
-  if (!isNaN(annoUrl)) {
-    annoSelezionato = constrain(annoUrl, annoInizio, annoFine);
-    ruota = annoSelezionato; //la rotella parte già sull'anno giusto
+  //quando la pagina si apre: guarda se nell'indirizzo c'è un anno e, se c'è, fa partire la linea del tempo da quell'anno
+  let annoUrl = parseInt(new URLSearchParams(window.location.search).get("anno")); //legge l'anno dall'URL
+  if (!isNaN(annoUrl)) {//legge se l'anno è un numero valido
+    annoSelezionato = constrain(annoUrl, annoInizio, annoFine); //Mette l'anno letto dentro annoSelezionato
+    ruota = annoSelezionato; //la rotella parte già sull'anno selezionato
   }
 
   buildScaffali();
