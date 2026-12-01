@@ -2,13 +2,13 @@
 html, body {
   margin: 0;
   height: 100%;
-  overflow: hidden;
+  overflow: hidden; 
   background: #17312a;
 }
 
 canvas {
-  position: fixed;
-  top: 0;
+  position: fixed; /* il canvas rimane fisso anche se la pagina scrolla */
+  top: 0; /* il canvas parte dall'angolo in alto a sinistra */
   left: 0;
-  display: block;
+  display: block; /* rimuove lo spazio bianco sotto il canvas */
 }

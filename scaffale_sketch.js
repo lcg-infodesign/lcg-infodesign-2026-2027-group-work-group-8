@@ -711,7 +711,7 @@ function mousePressed(){
   //controllo se l'utente ha cliccato sul pulsante indietro
   if (hoverIndietro) {
     //torna alla pagina principale, con lo stesso anno
-    window.location.href = 'index.html?anno=' + annoSelezionato;
+    window.location.href = 'libreria.html?anno=' + annoSelezionato;
     return;
   }
 
