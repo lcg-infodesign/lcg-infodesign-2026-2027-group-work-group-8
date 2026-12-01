@@ -106,11 +106,11 @@ async function setup() {
     });
   }
 
-  //anno passato nell'URL (quando si torna indietro dallo scaffale)
-  let annoUrl = parseInt(new URLSearchParams(window.location.search).get("anno"));
-  if (!isNaN(annoUrl)) {
-    annoSelezionato = constrain(annoUrl, annoInizio, annoFine);
-    ruota = annoSelezionato; //la rotella parte già sull'anno giusto
+  //quando la pagina si apre: guarda se nell'indirizzo c'è un anno e, se c'è, fa partire la linea del tempo da quell'anno
+  let annoUrl = parseInt(new URLSearchParams(window.location.search).get("anno")); //legge l'anno dall'URL
+  if (!isNaN(annoUrl)) {//legge se l'anno è un numero valido
+    annoSelezionato = constrain(annoUrl, annoInizio, annoFine); //Mette l'anno letto dentro annoSelezionato
+    ruota = annoSelezionato; //la rotella parte già sull'anno selezionato
   }
 
   buildScaffali();
@@ -418,7 +418,7 @@ function annoAngolo(anno) {
 
 }
 
-//restituisce l'anno sotto il mouse (pallino o scritta), oppure null
+//restituisce l'anno sotto il mouse (pallino o scritta) oppure null
 function annoSottoMouse() {
   for (let anno = annoInizio; anno <= annoFine; anno++) {
     let a = annoAngolo(anno);
@@ -464,7 +464,7 @@ function scrollTimeline(delta) {
 }
 
 function mousePressed() {
-  //timeline
+  //TIMELINE
   if (sopraTimeline()) {
     updateTimeline();
     return;
@@ -478,7 +478,7 @@ function mousePressed() {
     return; // se si clicca fuori dagli scaffali non succede nulla
   }
 
-  //nuovo URL
+  //collegamento alla pagina scaffale.html con la motivazione e l'anno selezionato
   let newURL = `scaffale.html?reason=${encodeURIComponent(hoveredId)}&anno=${annoSelezionato}`; 
   console.log(newURL);
   window.location.href = newURL;
