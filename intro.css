@@ -1,0 +1,14 @@
+/* Intro: la pagina è solo un canvas a tutto schermo */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden; 
+  background: #17312a;
+}
+
+canvas {
+  position: fixed; /* il canvas rimane fisso anche se la pagina scrolla */
+  top: 0; /* il canvas parte dall'angolo in alto a sinistra */
+  left: 0;
+  display: block; /* rimuove lo spazio bianco sotto il canvas */
+}
