@@ -1,9 +1,9 @@
 :root {
   /* colori */
-  --green1: #04281F;
-  --green2: #0A3527;
-  --greenHover: #0c4535;
-  --lineColor: #5f8a7a;
+  --green1: #2d2c2a;
+  --green2: #191b14;
+  --greenHover: #23251c;
+  --lineColor: #2d2c2a;
   
   /* testo */
   --font: "Roboto Mono","Courier New", monospace,Arial, sans-serif;

@@ -22,10 +22,10 @@ let reasonKeys = ["drug_or_alcohol_content", "language_profanity", "legal_compli
 let green1, green2, greenHover, lineColor;
 
 //contesti di censura
-let colSchool = "#6c9a5a"; //scuola
-let colPublic = "#a34a55"; //biblioteca pubblica
-let colPrison = "#8a4a9e"; //prigione
-let colMultiple = "#c69bd1"; //più contesti insieme
+let colSchool = "#a4b2be"; //scuola
+let colPublic = "#681916"; //biblioteca pubblica
+let colPrison = "#cbc3a9"; //prigione
+let colMultiple = "#734b3c"; //più contesti insieme
 
 // elementi stile messi in style.css che vengono poi letti da loadStyle
 let margin, labelWidth, bookWidth, bookGap, shelfHeight, labelSize;
@@ -47,7 +47,7 @@ let lettere = [];       //le lettere sullo scaffale
 //misure della libreria
 let rowH = 70;          //altezza di una riga di scaffale (libri + tavola)
 let letteraW = 34;       //spazio occupato dalla lettera prima di ogni gruppo
-let bookMinH = 40;      //altezza del libro con una sola censura
+let bookMinH = 45;      //altezza del libro con una sola censura
 let areaLeft = 0;       //dove iniziano i libri
 let areaRight = 0;      //dove finiscono i libri
 let nRighe = 1;         //quante righe di scaffale servono
