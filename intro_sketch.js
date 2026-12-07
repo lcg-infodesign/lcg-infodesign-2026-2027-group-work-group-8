@@ -4,7 +4,7 @@
 // step 0 = titolo, step 1 = frase, step 2 = schermata finale (mappa).
 
 // IMPOSTAZIONI
-const PAGINA_SITO = "index.html"; // dove porta "start exploring"
+const PAGINA_SITO = "libreria.html"; // dove porta "start exploring"
 const VELOCITA_TESTO = 0.03; // velocità della dissolvenza (0-1): più è basso, più è lenta
 
 // COLORI (rgb)
@@ -23,11 +23,11 @@ let buttons = []; // bottoni disegnati in questo frame (servono per i clic)
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
-  textFont("'Roboto Mono', 'Courier New', monospace");
+  textFont("'Roboto Mono', 'Courier New', monospace"); 
 
-  // font 
-   await document.fonts.load("12px 'Roboto Mono'");
-   await document.fonts.load("700 30px 'Roboto Mono'");
+  // font ROBOTO
+   await document.fonts.load("12px 'Roboto Mono'"); 
+   await document.fonts.load("700 30px 'Roboto Mono'"); // font usato per il titolo
 }
 
 
@@ -45,7 +45,7 @@ function draw() {
 
   // dissolvenza: prima i testi attuali spariscono, poi compaiono quelli della nuova schermata
   if (stepMostrato !== step) {
-    opacita = opacita - VELOCITA_TESTO;
+    opacita = opacita - VELOCITA_TESTO; 
     if (opacita <= 0) {
       opacita = 0;
       stepMostrato = step;
@@ -56,23 +56,24 @@ function draw() {
       opacita = 1;
     }
   }
-  alfa = 255 * opacita;
+   alfa = 255 * opacita; // trasparenza dei testi
 
-  if (stepMostrato === 0) {
+  if (stepMostrato === 0) { // stepMostrato = 0
     schermataTitolo();
-  } else if (stepMostrato === 1) {
+  } else if (stepMostrato === 1) { // stepMostrato = 1
     schermataFrase();
   } else {
     schermataFinale();
   }
-  alfa = 255;
+  alfa = 255; // trasparenza dei bottoni (sempre visibili)
 }
+
 
 
 // ---SCHERMATA 0 (titolo)---
 function schermataTitolo() {
   noStroke();
-  riempi(TESTO);
+  riempi(TESTO); 
   textAlign(CENTER, CENTER);
 
   textStyle(BOLD);
@@ -98,7 +99,7 @@ function schermataFrase() {
 
   // "<" e "next" affiancati e centrati
   disegnaBottone("<", width / 2 - 90 * u, height * 0.56, 52 * u, 50 * u, 0);
-  disegnaBottone("next", width / 2 - 28 * u, height * 0.56, 118 * u, 50 * u, 2);
+disegnaBottone("next", width / 2 - 28 * u, height * 0.56, 118 * u, 50 * u, 2);
 }
 // ---SCHERMATA 2 (mappa) ---
 function schermataFinale() {
@@ -111,23 +112,24 @@ function schermataFinale() {
   text("varies from state to state", width * 0.092, height * 0.882);
 
   // bottoni in basso a destra
-  let bottoniY = height * 0.848; // posizione verticale dei bottoni
-  let destra = width * 0.911; // posizione orizzontale del bordo destro dei bottoni
+let bottoniY = height * 0.848; // posizione verticale dei bottoni
+let destra = width * 0.911; // posizione orizzontale del bordo destro dei bottoni
   disegnaBottone("<", destra - 217 * u - 62 * u, bottoniY, 52 * u, 53 * u, 1);
 disegnaBottone("start exploring", destra - 207 * u, bottoniY, 207 * u, 53 * u, 3);
 }
 
 
+
 // ---BOTTONI ---
 // vai = schermata a cui porta il bottone (3 = entra nel sito)
-function disegnaBottone(label, x, y, w, h, vai) {
+function disegnaBottone(label, x, y, w, h, vai) { 
   buttons.push({ x: x, y: y, w: w, h: h, vai: vai }); // salva le coordinate del bottone per il click
 
-  let sopra = mouseX > x && mouseX < x + w && mouseY > y && mouseY < y + h; 
+  let sopra = mouseX > x && mouseX < x + w && mouseY > y && mouseY < y + h; // controlla se il mouse è sopra il bottone
 
 // HOVER
-  contorno(TESTO); // contorno del bottone
-  strokeWeight(1); // spessore del contorno
+  // contorno(TESTO); // contorno del bottone
+  // strokeWeight(1); // spessore del contorno
   if (sopra) {
     riempi(TESTO); // cambia colore se il mouse è sopra
   } else {
