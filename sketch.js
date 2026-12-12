@@ -229,6 +229,45 @@ function drawIntestazione() {
     itemx -= 45;
   }
 
+  //icone a dx (da sx verso dx)
+  /*let diam = 30;
+  let spazio = 50;
+  let cerx = width - margin - diam / 2;
+
+  stroke(255);
+  //methodology
+  fill(header);
+  circle(cerx, midY, diam);
+  fill(255);
+  rect(cerx-1, midY, 2, 9, 2);
+  circle(cerx, midY - 5, 2);
+
+  //team
+  fill(header);
+  circle(cerx - spazio, midY, diam);
+  circle(cerx - spazio, midY-3, diam/4);
+  circle(cerx - spazio -7, midY-1, diam/6);
+  circle(cerx - spazio +7, midY-1, diam/6);
+  arc(cerx - spazio -7, midY+5, diam/5, diam/5, PI, -PI/4, OPEN);
+  arc(cerx - spazio +7, midY+5, diam/5, diam/5, -3*PI/4, 0, OPEN);
+  arc(cerx - spazio, midY+7, diam/3 +1, diam/3 +3, PI, 0, OPEN);
+
+  //home
+  fill(header);
+  circle(cerx - 2*spazio, midY, diam);
+  line(cerx - 2*spazio - 5, midY+5, cerx - 2*spazio - 5, midY-3);
+  line(cerx - 2*spazio + 5, midY+5, cerx - 2*spazio + 5, midY-3);
+
+  line(cerx - 2*spazio -2, midY+5, cerx - 2*spazio -2, midY);
+  line(cerx - 2*spazio + 2, midY+5, cerx - 2*spazio + 2, midY);
+
+  line(cerx - 2*spazio - 5, midY+5, cerx - 2*spazio - 2, midY+5);
+  line(cerx - 2*spazio + 2, midY+5, cerx - 2*spazio + 5, midY+5);
+  line(cerx - 2*spazio - 2, midY, cerx - 2*spazio + 2, midY);
+
+  line(cerx - 2*spazio - 5, midY-3, cerx - 2*spazio , midY-7);
+  line(cerx - 2*spazio + 5, midY-3, cerx - 2*spazio , midY-7);*/
+
 
   // BARRA INFERIORE
   //linee sopra e sotto la barra

@@ -112,6 +112,9 @@ async function setup() {
         reasons.push(pezzo); //scarta i pezzi vuoti e aggiunge gli altri a reasons
       }
     }
+    /*if (reasons.length === 0) {
+      reasons.push("unspecified");
+    }*/ //se la motivazione è vuota finisce in unspecified
 
     // contesto della censura: school, prison, public_library
     let context = (data.getString(row, "ban_type") || "").trim();
@@ -119,10 +122,11 @@ async function setup() {
       context = "school";
     }
 
-    //oggetto pulito per riga con id, motivazione, stato e anno
+    //oggetto pulito per riga con id, titolo, autore, motivazione, stato e anno
     rows.push({
       id: data.getString(row, "book_id"),
       title: (data.getString(row, "book_title") || "").trim(),
+      author: (data.getString(row, "book_author") || "Unknown author").trim(),
       reasons: reasons,
       context: context,
       year: year //serve alla linea del tempo
@@ -158,12 +162,22 @@ function draw() {
   //prima la libreria, poi tutto il resto sopra, così quando si scorre i libri passano sotto il titolo e l'intestazione
   drawLibreria();
   drawTitoloScaffale();
-  drawLegenda();
-  drawIntestazione();
   drawTimeline();
 
-  //compare la mano sopra i pulsanti
-  if (sopraBottone(backButton) || sopraBottone(guideButton) || sopraTimeline()) {
+  if (libroSelezionato !== null) {
+    filter(BLUR, 4); //sfoca lo sfondo già disegnato
+  }
+  
+  drawLegenda();
+  drawIntestazione();
+
+  drawSchedaLibro(); //se c'è un libro selezionato, disegna la scheda libro nitidas
+
+
+  //compare la mano sopra i pulsanti e i libri cliccabili
+  if (sopraBottone(backButton) || sopraBottone(guideButton) || sopraTimeline() || 
+     (libroSelezionato === null && mouseY > shelfTopY() && trovaLibroSottoMouse() !== null) ||
+     (libroSelezionato !== null && sopraBottoneChiudiScheda())) {
     cursor(HAND);
   } else {
     cursor(ARROW);
@@ -286,7 +300,7 @@ function drawIntestazione() {
 }
 
 function buildLibri() {
-  // per ogni libro (book_id) metto insieme titolo, numero di censure, contesti e motivazioni, su tutte le sue righe
+  // per ogni libro (book_id) metto insieme titolo, autore, numero di censure, contesti e motivazioni, su tutte le sue righe
   let libriById = {};
   let ids = []; //elenco dei book_id incontrati
 
@@ -294,7 +308,7 @@ function buildLibri() {
     let r = rows[i];
     if (r.year > annoSelezionato) continue; //linea del tempo: solo le censure fino all'anno scelto
     if (libriById[r.id] === undefined) { //se il libro non c'è ancora, lo creo
-      libriById[r.id] = {id: r.id, title: r.title, nBans: 0, tipi: {}, motivi: {}};
+      libriById[r.id] = {id: r.id, title: r.title, author: r.author, nBans: 0, tipi: {}, motivi: {}, nBanMotivi: {} };
       ids.push(r.id);
     }
     let libro = libriById[r.id];
@@ -304,6 +318,8 @@ function buildLibri() {
     }
     for (let k = 0; k < r.reasons.length; k++) {
       libro.motivi[r.reasons[k]] = true; //segno le motivazioni
+      let nBanMotivo = r.reasons[k];
+      libro.nBanMotivi[nBanMotivo] = (libro.nBanMotivi[nBanMotivo] || 0) + 1;
     }
   }
 
@@ -741,6 +757,8 @@ function scrollTimeline(delta) {
 
 
 function mouseWheel(event) {
+  if (libroSelezionato !== null) return false; //con la scheda aperta la libreria non scorre
+
   //nella colonna della linea del tempo la rotellina cambia anno
   if (mouseX > width - timeline) {
     scrollTimeline(event.delta);
@@ -781,125 +799,28 @@ function mousePressed(){
   ) {
     legendaAperta = !legendaAperta;
   }
+
+  //bottone chiusura scheda libro
+  if (libroSelezionato !== null) {
+    if (sopraBottoneChiudiScheda()) {
+      libroSelezionato = null; //chiude la scheda
+    }
+    return; //se è aperta la scheda libro, non si può cliccare su altri libri
+  }
+
+  //scheda libro. Se il mouse è sopra la libreria, cerca se c'è un libro sotto il mouse e lo seleziona
+  if (mouseY > shelfTopY()) { 
+    let cliccato = trovaLibroSottoMouse();
+    if (cliccato !== null) {
+      libroSelezionato = cliccato;
+      return; //apre la scheda libro
+    }
+  }
 }
 
 function sopraBottone(b) {
   return mouseX >= b.x && mouseX <= b.x + b.w && mouseY >= b.y && mouseY <= b.y + b.h;
 }
-
-function mouseWheel(event) {
-  //nella colonna della linea del tempo la rotellina cambia anno
-  if (mouseX > width - timeline) {
-    scrollTimeline(event.delta);
-  } else {
-    //altrimenti fa scorrere la libreria (drawLibreria la tiene dentro i limiti)
-    scrollY = scrollY + event.delta;
-  }
-  return false; //la pagina del browser non scorre
-}
-
-//quando cambia l'anno ricalcolo i libri dello scaffale e la loro posizione
-function buildScaffali() {
-  buildLibri();
-  layoutLibri();
-}
-
-// TIMELINE
-function drawTimeline() {
-  let top = headerHeight + margin;
-  let bottom = height - margin;
-
-  tlR = (bottom - top) * 0.5;           //raggio (più è grande meno è curva)
-  xAnello = width - margin - 50;        //l'anello sta vicino al bordo destro
-  tlCx = xAnello + tlR;                 //il centro del cerchio è fuori dallo schermo
-  tlCy = top + (bottom - top) * 0.5;    //altezza dell'anello (0.5 = a metà)
-
-  //la rotella si avvicina piano piano all'anno scelto (funzione di p5js)
-  ruota = lerp(ruota, annoSelezionato, 0.15); 
-
-  push();
-  //cerchio
-  noFill();
-  stroke(255);
-  strokeWeight(1);
-  circle(tlCx, tlCy, tlR * 2); // tlR * 2= diametro
-
-  //anni sul cerchio
-  for (let anno = annoInizio; anno <= annoFine; anno++) {
-
-    let a = annoAngolo(anno);
-    if (abs(a - PI) > HALF_PI) continue;  //calcola l'angolo in cui si trova sul cerchio (se è troppo lontano sarebbe fuori dallo schermo)
-
-    let x = tlCx + tlR * cos(a);
-    let y = tlCy + tlR * sin(a); //Convertono le coordinate da radianti a x e y per disegnarli nell'anello
-
-    //pallino
-    noStroke();
-    fill(255);
-    circle(x, y, 13);
-
-    //anno a sinistra del pallino
-    fill(255);
-    textStyle(BOLD);
-    textSize(textAnnotations);
-    textAlign(RIGHT, CENTER);
-    text(anno, x - 12, y);
-  }
-
-  //anello fermo per capire in che hanno siamo  
-  stroke(255);
-  strokeWeight(1);
-  fill(sfondo);
-  circle(xAnello, tlCy, 18);
-  pop();
-}
-
-//da l'angolo sull'anello in base all'anno
-function annoAngolo(anno) {
-  return PI - (anno - ruota) * passo;//l'anno davanti all'anello sta a PI (a sinistra del centro) quindi quelli dopo scendono e quelli prima salgono
-
-}
-
-//restituisce l'anno sotto il mouse (pallino o scritta), oppure null
-function annoSottoMouse() {
-  for (let anno = annoInizio; anno <= annoFine; anno++) {
-    let a = annoAngolo(anno);
-    if (abs(a - PI) > HALF_PI) continue;
-
-    let x = tlCx + tlR * cos(a);
-    let y = tlCy + tlR * sin(a);
-    if (mouseX > x - 50 && mouseX < x + 10 && abs(mouseY - y) < 10) return anno;
-  }
-  return null;
-}
-
-//true se il mouse è sopra un anno (usata da sketch.js per la manina e il click)
-function sopraTimeline() {
-  return annoSottoMouse() !== null;
-}
-
-//scelgo un anno e la rotella gira fino a portarmi lì nell'anello
-function updateTimeline() {
-  let anno = annoSottoMouse();
-  if (anno !== null && anno !== annoSelezionato) {
-    annoSelezionato = anno;
-    buildScaffali(); //ricalcola i conteggi solo quando l'anno cambia
-  }
-}
-
-//rotellina: giù = anno dopo, su = anno prima
-function scrollTimeline(delta) {
-  scrollAccumulo += delta;
-  if (abs(scrollAccumulo) < 60) return; //i trackpad mandano tanti scatti piccoli: ne sommo un po' prima di cambiare anno
-
-  let anno = constrain(annoSelezionato + (scrollAccumulo > 0 ? 1 : -1), annoInizio, annoFine);
-  scrollAccumulo = 0;
-  if (anno !== annoSelezionato) {
-    annoSelezionato = anno;
-    buildScaffali();
-  }
-}
-
 
 // Legge da style.css  
 function loadStyle() {
