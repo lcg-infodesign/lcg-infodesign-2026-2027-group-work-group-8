@@ -1,6 +1,8 @@
 // 1 glifo (= 1 libro disegnato) rappresenta GLIFO_VALE libri del database
 let GLIFO_VALE = 50;
 
+let totaleLibri = 0;
+
 // CATEGORIE BAN
 // A sx il valore di "reason_categories" del CSV e a dx il nome che viene sul sito
 let reasoncategories = {
@@ -38,13 +40,25 @@ let state_names = {
 let counts = {}; // Quanti libri ha ogni motivazione
 
 // elementi stile messi in style.css che veongono poi letti da loadStyle
-let margin, labelWidth, bookWidth, bookGap, shelfHeight, labelSize;
-let backgroundColor, textColor, bookColor, shelfColor, fontFamily, canelaRegular, canelaBold;
+let margin, bookGap, shelfHeight;
+let fontFamily;
+
+// ---COLORI SITO---
+let header = "#2d2c2a";
+let sfondo = "#191b14";
+let coloreHover = "#23251c";
+let lineColor = "#2d2c2a";
+
+//dimensioni testi
+let textHeader = 22;
+let textBody = 14;
+let textAnnotations = 12;
 
 //dichiarazione
 let headerHeight = 100;
 let timeline = 150;
 let hoveredId = null;
+let maxGlifi2026 = 1;
 
 //stato della pagina
 let rows = [];                  //una voce per ogni riga valida del CSV {id, reasons, state}
@@ -69,9 +83,6 @@ let xAnello;
 async function setup() {
   loadStyle();
   //font
-  //canela
-  canelaRegular = await loadFont('assets/Canela Text Family/CanelaText-Regular-Trial.otf');
-  canelaBold = await loadFont('assets/Canela Text Family/CanelaText-Bold-Trial.otf'); //grassetto
   //roboto
   await document.fonts.load("12px 'Roboto Mono'");
   await document.fonts.load("700 30px 'Roboto Mono'"); //grassetto
@@ -97,6 +108,11 @@ async function setup() {
       }
     }
 
+    //se un libro non ha motivazioni, metto "unspecified",così compare nella libreria --> da decidere
+    /*if (reasons.length === 0) {
+      reasons.push("unspecified");
+    }*/
+
     //oggetto pulito per riga con id, motivazione, stato e anno
     rows.push({
       id: data.getString(row, "book_id"),
@@ -107,7 +123,8 @@ async function setup() {
   }
 
   //quando la pagina si apre: guarda se nell'indirizzo c'è un anno e, se c'è, fa partire la linea del tempo da quell'anno
-  let annoUrl = parseInt(new URLSearchParams(window.location.search).get("anno")); //legge l'anno dall'URL
+  const params = getURLParams();
+  let annoUrl = parseInt(decodeURIComponent(params['anno'] || '0'));
   if (!isNaN(annoUrl)) {//legge se l'anno è un numero valido
     annoSelezionato = constrain(annoUrl, annoInizio, annoFine); //Mette l'anno letto dentro annoSelezionato
     ruota = annoSelezionato; //la rotella parte già sull'anno selezionato
@@ -115,22 +132,32 @@ async function setup() {
 
   buildScaffali();
 
+  //salva il massimo dei glifi del 2026 una sola volta per il disegno del glifo, così non cambia quando si cambia anno
+  let annoAttuale = annoSelezionato;
+  annoSelezionato = annoFine;
+  buildLibreriaMotivazioni(); //calcola i conteggi per il 2026
+  for (let i = 0; i < reasonKeys.length; i++) { //per ogni motivazione, calcola quanti glifi ci sono nel 2026 e salva il massimo
+    let glifi = ceil((counts[reasonKeys[i]] || 0) / GLIFO_VALE); //numero glifi per questa motivazione nel 2026
+    if (glifi > maxGlifi2026) {
+      maxGlifi2026 = glifi;
+    }
+  }
+  annoSelezionato = annoAttuale;
+  buildLibreriaMotivazioni(); //ricalcola i conteggi per l'anno selezionato
+
   createCanvas(windowWidth, windowHeight);
   textFont(fontFamily);
 }
 
 function draw() {
-  background(green2);
-  textSize(labelSize);
+  background(sfondo);
   noStroke();
   textAlign(LEFT, BOTTOM);
 
   hoveredId = null; //azzera l'hover
 
   drawIntestazione();
-
   drawLibreriaMotivazioni();
-  
   drawTimeline(); 
 
   cursor(hoveredId !== null ? HAND : ARROW); //compare la mano quando puoi cliccare
@@ -148,7 +175,7 @@ function drawIntestazione() {
   push();
   // BARRA SUPERIORE
   noStroke();
-  fill(green1);
+  fill(header);
   rect(0, 0, width, headerHeight);
 
   fill(255);
@@ -156,26 +183,26 @@ function drawIntestazione() {
   //TITOLO E SOTTOTITOLO
   push();
   textAlign(LEFT, BASELINE);
-  textSize(22);
-  textFont(canelaBold);
+  textSize(textHeader);
+  textStyle(BOLD);
   text("FORBIDDEN PAGES", margin, midY + 8);
   let titleW = textWidth("FORBIDDEN PAGES");
   pop();
 
   textStyle(NORMAL);
-  textSize(12);
+  textSize(textBody);
   text("USA banned index archive", margin + titleW + 14, midY + 8);
 
   //BARRA DI RICERCA
   let searchX = width * 0.34;
   let searchW = width * 0.33;
   let searchH = 28;
-  fill(green2);
+  fill(sfondo);
   rect(searchX, midY - searchH / 2, searchW, searchH, 8);
 
   fill(255);
   textStyle(BOLD);
-  textSize(12);
+  textSize(textAnnotations);
   textAlign(LEFT, CENTER);
   text("SEARCH", searchX + 12, midY);
 
@@ -192,7 +219,7 @@ function drawIntestazione() {
   noStroke();
   fill(255);
   textStyle(BOLD);
-  textSize(13);
+  textSize(textBody);
   textAlign(LEFT, CENTER);
   let navItems = ["HOME", "TEAM", "METHODOLOGY"];
   let itemx = width - margin;
@@ -214,18 +241,17 @@ function drawIntestazione() {
   noStroke();
   fill(255);
   textStyle(NORMAL);
-  textSize(10);
+  textSize(textAnnotations);
   textAlign(LEFT, CENTER);
-  text("Each glyph displayed represents " + GLIFO_VALE +" books banned in the USA. Click on an individual shelf to see the actual numbers.", margin, midY+48);
+  text("Click on an individual shelf to see the actual numbers.", margin, midY+48);
 
   textStyle(BOLD);
-  textSize(12);
+  textSize(textAnnotations);
   textAlign(RIGHT, CENTER);
-  text("13.618 BANNED BOOKS", width-margin, midY+48);
+  text(totaleLibri + " BANNED BOOKS", width-margin, midY+48);
 
   pop();
 }
-
 
 function buildScaffali(){
   labelZone = null;
@@ -251,6 +277,9 @@ function buildLibreriaMotivazioni(){
       bookReasonsById[r.id][r.reasons[k]] = true; //segno la motivazione, se c'era già resta true e non cambia niente. Così ogni motivazione si conta una volta sola per libro, anche se è stato censurato più volte per lo stesso motivo.
     }
   }
+
+  //totale dei lirbi presi in considerazione (quelli con almeno una motivazione e fino all'anno selezionato)
+  totaleLibri = bookIds.length;
 
   //Un libro conta una volta per ogni sua motivazione
   //"unspecified" conta solo se è l'unica motivazione del libro
@@ -304,6 +333,9 @@ function drawLibreriaMotivazioni() {
   let spazioVuoto = shelfStep * 0.25; //spazio vuoto sopra i libri
   let bookHeight = shelfStep - shelfHeight - spazioVuoto;
 
+  let spazioCategoria = textWidth("RELIGIOUS OBJECTIONS") + 10; //spazio a destra per il nome della motivazione
+  let spazioOrizzontale = (width - margin * 2 - timeline - shelfHeight * 2 - spazioCategoria); //spazio vuoto per scaffale
+
   let shelfX = margin + shelfHeight; //dove iniziano gli scaffali
   let shelfRight = width - margin - timeline;  //bordo destro della libreria
 
@@ -311,10 +343,13 @@ function drawLibreriaMotivazioni() {
 
   //bordi della libreria
   stroke(lineColor);
-  fill(green1);
+  fill(header);
   rect(margin, headerHeight + margin, shelfHeight, libHeight + shelfHeight);
   rect(shelfRight - shelfHeight, headerHeight + margin, shelfHeight, libHeight + shelfHeight);
   rect(shelfX, headerHeight + margin, shelfRight - shelfHeight - shelfX, shelfHeight);
+
+  //calcolo larghezza libri scalata sullo spazio attuale, ma fissa sul picco del 2026
+  let bookWidth = max(1, (spazioOrizzontale / maxGlifi2026) - 3);
 
   for (let i = 0; i < n; i++) {
     let key = shelves[i].key;
@@ -328,37 +363,66 @@ function drawLibreriaMotivazioni() {
 
     if (hover) {
       noStroke();
-      fill(greenHover);
+      fill(coloreHover);
       rect(shelfX, rowTop, shelfRight - shelfX - shelfHeight, shelfStep);
       hoveredId = key;
     }
 
     //tavola
     stroke(lineColor);
-    fill(green1);
+    fill(header);
     rect(shelfX, shelfY, shelfRight - shelfHeight - shelfX, shelfHeight);
 
     // nome della motivazione
+    push();
     noStroke();
     fill(255);
-    textSize(12);
+    textSize(textBody);
     textAlign(RIGHT, BASELINE);
-    textFont(canelaRegular);
     text(reasoncategories[key], shelfRight - shelfHeight - 10, shelfY);
+    pop();
+
+    let libriScaffale = ceil((counts[key] || 0) / GLIFO_VALE);
 
     // libri
     fill(255);
-    for (let g = 0; g < ceil((counts[key] || 0) / GLIFO_VALE); g++) {
+    for (let g = 0; g < libriScaffale; g++) {
       //libro
+      noStroke();
       fill(255);
       rect(shelfX + 5 + g * (bookWidth + bookGap), bookY, bookWidth, bookHeight, 2); //Quanti libri disegnare. Un glifo vale 50 quindi conta il numero di libri diviso 50 e arrotondato per eccesso. Se ci sono 0 libri, ceil(0) = 0 quindi non disegna nulla. Se ci sono 1-50 libri, ceil(1/50) = 1 quindi disegna un libro
       //etichette
-      fill(green1);
+      fill(sfondo);
       rect(shelfX + 5 + g * (bookWidth + bookGap)+1, bookY+5, bookWidth-2, 3);
       rect(shelfX + 5 + g * (bookWidth + bookGap), bookY+28, bookWidth, 8);
     }
   }
   pop();
+
+  //legenda
+  let primoBookY = (libTop + shelfStep - shelfHeight) - bookHeight - 2;
+
+  push();
+  //scaffale
+  noFill();
+  stroke(header);
+  strokeWeight(shelfHeight);
+  rect(width - timeline, headerHeight + margin + 2, timeline - margin, shelfStep);
+  //libro
+  noStroke();
+  fill(255);
+  rect(width - timeline + margin, primoBookY, bookWidth, bookHeight, 2);
+  //etichette
+  fill(sfondo);
+  rect(width - timeline + margin + 1, primoBookY + 5, bookWidth - 2, 3);
+  rect(width - timeline + margin, primoBookY + 28, bookWidth, 8);
+  //testo
+  fill(255);
+  textSize(textAnnotations);
+  textAlign(LEFT, CENTER);
+  text(" = " + GLIFO_VALE + " books", width - timeline + margin + bookWidth + 10, primoBookY + bookHeight / 2);
+  pop();
+
 }
 
 
@@ -399,7 +463,7 @@ function drawTimeline() {
     //anno a sinistra del pallino
     fill(255);
     textStyle(BOLD);
-    textSize(12);
+    textSize(textAnnotations);
     textAlign(RIGHT, CENTER);
     text(anno, x - 12, y);
   }
@@ -407,7 +471,7 @@ function drawTimeline() {
   //anello fermo per capire in che hanno siamo  
   stroke(255);
   strokeWeight(1);
-  fill(green2);
+  fill(sfondo);
   circle(xAnello, tlCy, 18);
 
 }
@@ -498,17 +562,9 @@ function loadStyle() {
   let text = (name) => css.getPropertyValue(name).trim();
   let number = (name) => parseFloat(text(name));
 
-  green1 = text('--green1');
-  green2 = text('--green2');
-  greenHover = text('--greenHover');
-  lineColor = text('--lineColor');
-
   fontFamily = text('--font');
-  labelSize = number('--testo-dimensione');
 
   margin = number('--margine');
-  labelWidth = number('--etichetta-larghezza');
-  bookWidth = number('--libro-larghezza');
   bookGap = number('--libro-spazio');
   shelfHeight = number('--tavola-spessore');
 }

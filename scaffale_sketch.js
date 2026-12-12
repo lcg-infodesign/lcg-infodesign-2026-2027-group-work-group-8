@@ -18,22 +18,31 @@ let reasonKeys = ["drug_or_alcohol_content", "language_profanity", "legal_compli
 ];
 
 // ---COLORI SITO---
-// green1, green2, greenHover e lineColor vengono letti da style.css (loadStyle)
-let green1, green2, greenHover, lineColor;
+let header = "#2d2c2a";
+let sfondo = "#191b14";
+let coloreHover = "#23251c";
+let lineColor = "#2d2c2a";
 
 //contesti di censura
 let colSchool = "#a4b2be"; //scuola
 let colPublic = "#681916"; //biblioteca pubblica
-let colPrison = "#cbc3a9"; //prigione
+let colPrison = "#cbc3a9"; //prigione //#454668
 let colMultiple = "#734b3c"; //più contesti insieme
 
 // elementi stile messi in style.css che vengono poi letti da loadStyle
-let margin, labelWidth, bookWidth, bookGap, shelfHeight, labelSize;
-let fontFamily, canelaRegular, canelaBold;
+let margin, bookGap, shelfHeight;
+let fontFamily;
+
+//dimensioni testi
+let textHeader = 24;
+let textBody = 14;
+let textAnnotations = 12;
 
 //dichiarazione
 let headerHeight = 100;
-let timeline = 150;     
+let timeline = 150;    
+let bookWidth = 8;   
+let ultimaBookWidth = 8; //ultima larghezza del libro, per capire se è cambiata e ricalcolare il layout    
 
 //categoria passata nell'URL
 let selectedLibreria; //chiave passata
@@ -54,7 +63,7 @@ let nRighe = 1;         //quante righe di scaffale servono
 let scrollY = 0;        //scorrimento verticale della libreria
 
 //legenda
-let legendaAperta = false;
+let legendaAperta = true;
 let legendH = 70;
 
 //pulsanti per i click
@@ -79,9 +88,6 @@ let xAnello;
 async function setup() {
   loadStyle();
   //font
-  //canela
-  canelaRegular = await loadFont('assets/Canela Text Family/CanelaText-Regular-Trial.otf');
-  canelaBold = await loadFont('assets/Canela Text Family/CanelaText-Bold-Trial.otf'); //grassetto
   //roboto
   await document.fonts.load("12px 'Roboto Mono'");
   await document.fonts.load("700 30px 'Roboto Mono'"); //grassetto
@@ -107,9 +113,9 @@ async function setup() {
       }
     }
 
-    // contesto della censura: school, prison, public_library (higher_ed lo conto come school)
+    // contesto della censura: school, prison, public_library
     let context = (data.getString(row, "ban_type") || "").trim();
-    if (context === "higher_ed") {
+    if (context === "higher_ed") { //se il contesto è higher_ed, lo conto in school
       context = "school";
     }
 
@@ -126,13 +132,15 @@ async function setup() {
   createCanvas(windowWidth, windowHeight);
   textFont(fontFamily);
 
+  const params = getURLParams();
+
   //categoria passata nell'URL
-  selectedLibreria = new URLSearchParams(window.location.search).get("reason");
+  selectedLibreria = decodeURIComponent(params['reason'] || '');
   //nome da mostrare
   selectedName = reasoncategories[selectedLibreria];
 
   //anno passato nell'URL dalla libreria principale
-  let annoUrl = parseInt(new URLSearchParams(window.location.search).get("anno"));
+  let annoUrl = parseInt(decodeURIComponent(params['anno'] || '0'));
   if (!isNaN(annoUrl)) {
     annoSelezionato = constrain(annoUrl, annoInizio, annoFine);
     ruota = annoSelezionato; //la rotella parte già sull'anno giusto
@@ -143,8 +151,7 @@ async function setup() {
 }
 
 function draw() {
-  background(green2);
-  textSize(labelSize);
+  background(sfondo);
   noStroke();
   textAlign(LEFT, BOTTOM);
 
@@ -175,7 +182,7 @@ function drawIntestazione() {
   push();
   // ---BARRA SUPERIORE---
   noStroke();
-  fill(green1);
+  fill(header);
   rect(0, 0, width, headerHeight);
 
   fill(255);
@@ -183,26 +190,26 @@ function drawIntestazione() {
   //titolo e sottotitolo
   push();
   textAlign(LEFT, BASELINE);
-  textSize(22);
-  textFont(canelaBold);
+  textSize(textHeader);
+  textStyle(BOLD);
   text("FORBIDDEN PAGES", margin, midY + 8);
   let titleW = textWidth("FORBIDDEN PAGES");
   pop();
 
   textStyle(NORMAL);
-  textSize(12);
+  textSize(textBody);
   text("USA banned index archive", margin + titleW + 14, midY + 8);
 
   //barra di ricerca
   let searchX = width * 0.34;
   let searchW = width * 0.33;
   let searchH = 28;
-  fill(green2);
+  fill(sfondo);
   rect(searchX, midY - searchH / 2, searchW, searchH, 8);
 
   fill(255);
   textStyle(BOLD);
-  textSize(12);
+  textSize(textAnnotations);
   textAlign(LEFT, CENTER);
   text("SEARCH", searchX + 12, midY);
 
@@ -219,7 +226,7 @@ function drawIntestazione() {
   noStroke();
   fill(255);
   textStyle(BOLD);
-  textSize(13);
+  textSize(textBody);
   textAlign(LEFT, CENTER);
   let navItems = ["HOME", "TEAM", "METHODOLOGY"];
   let itemx = width - margin;
@@ -253,21 +260,21 @@ function drawIntestazione() {
   noStroke();
   fill(255);
   textStyle(NORMAL);
-  textSize(10);
+  textSize(textAnnotations);
   textAlign(LEFT, CENTER);
-  text("Each glyph displayed represents a single book banned in the USA. Click on an individual glyph to discover its censorship.", margin+48, midY+48);
+  text("Click on an individual book to discover its censorship.", margin+48, midY+48);
 
   textStyle(BOLD);
-  textSize(12);
+  textSize(textAnnotations);
   textAlign(RIGHT, CENTER);
-  text("GUIDE TO VISUAL DECODING", width-margin-20, midY+48);
+  text("BOOK LEGEND", width-margin-20, midY+48);
 
   //freccina legenda
   fill(255);
   triangle (width-margin, midY+51, width-margin-10, midY+51, width-margin-5, midY+43);
 
   //area cliccabile
-  let testoGuidaW = textWidth("GUIDE TO VISUAL DECODING");
+  let testoGuidaW = textWidth("BOOK LEGEND");
   let btnW = testoGuidaW + 30;
   let btnX = width - margin - btnW; 
   let btnY = midY + 33;
@@ -438,6 +445,7 @@ function drawLibreria() {
   let top = shelfTopY();
   let bottom = height - margin;
   let visibleH = bottom - baseTop;
+  let spazioOrizzontale = (width - margin * 2 - timeline - shelfHeight * 2); //spazio vuoto per scaffale
 
   if (nRighe <= 7) {
     //se ci sono 7 righe o meno, si vedono 7 scaffali
@@ -459,7 +467,7 @@ function drawLibreria() {
 
   //cornice della libreria: bordo sinistro, destro e superiore (2)
   stroke(lineColor);
-  fill(green1);
+  fill(header);
   rect(margin, top - scrollY, shelfHeight, contentH - extraLegenda - shelfHeight);
   rect(shelfRight - shelfHeight, top - scrollY, shelfHeight, contentH - extraLegenda - shelfHeight);
   rect(margin - shelfHeight, top - scrollY - shelfHeight, shelfRight - margin + 2 * shelfHeight, shelfHeight);
@@ -474,11 +482,19 @@ function drawLibreria() {
   for (let r = primaRiga; r <= ultimaRiga; r++) {
     boardY = top - scrollY + shelfHeight + r * rowH + rowH - shelfHeight;
     stroke(lineColor);
-    fill(green1);
+    fill(header);
     rect(margin + shelfHeight, boardY, shelfRight - margin - 2 * shelfHeight, shelfHeight);
   }
   //margine inferiore
   rect(margin - shelfHeight, boardY + shelfHeight, shelfRight - margin + 2 * shelfHeight, shelfHeight);
+
+  //ridimesiono libri in base alla pagina
+  let nuovaBookWidth = max(1, (spazioOrizzontale / 140) - 2);
+  if (nuovaBookWidth !== ultimaBookWidth) {
+    bookWidth = nuovaBookWidth;
+    ultimaBookWidth = bookWidth;
+    layoutLibri();
+  }
 
   //libri
   noStroke();
@@ -486,22 +502,24 @@ function drawLibreria() {
     let libro = libri[i];
     if (libro.riga < primaRiga || libro.riga > ultimaRiga) continue;
     let boardY = top - scrollY + shelfHeight + libro.riga * rowH + rowH - shelfHeight;
+    //libro
     fill(libro.colore);
     rect(libro.x, boardY - libro.h - 2, bookWidth, libro.h, 2);
-    fill(green1);
+    //etichette
+    fill(sfondo);
     rect(libro.x + 1, boardY + 5 - libro.h, bookWidth - 2, 3);
     rect(libro.x, boardY - libro.h / 3, bookWidth, 8);
   }
 
   //lettere
-  fill(255);
-  textFont(canelaRegular);
-  textSize(18);
-  textAlign(CENTER, BASELINE);
   for (let i = 0; i < lettere.length; i++) {
     let l = lettere[i];
     if (l.riga < primaRiga || l.riga > ultimaRiga) continue;
     let boardY = top - scrollY + shelfHeight + l.riga * rowH + rowH - shelfHeight;
+    //lettera
+    fill(255);
+    textSize(textBody);
+    textAlign(CENTER, BASELINE);
     text(l.lettera, l.x, boardY);
   }
 
@@ -515,13 +533,12 @@ function drawTitoloScaffale() {
   noStroke();
   fill(255);
   textAlign(LEFT, BASELINE);
-  textFont(canelaRegular);
-  textSize(32);
-  text(selectedName, margin, baseY);
+  textSize(textHeader);
+  text(selectedName, margin, baseY-5);
   let titleW = textWidth(selectedName); //misurato con il font e la dimensione del titolo
 
-  textSize(13);
-  text("/ " + libri.length + " BOOKS", margin + titleW + 12, baseY);
+  textSize(textAnnotations);
+  text("/ " + libri.length + " BOOKS", margin + titleW + 12, baseY-5);
   pop();
 }
 
@@ -535,7 +552,7 @@ function drawLegenda() {
   push();
   //sfondo e linea in basso
   noStroke();
-  fill(green1);
+  fill(header);
   rect(0, y0, width, legendH);
   stroke(lineColor);
   strokeWeight(1);
@@ -546,21 +563,38 @@ function drawLegenda() {
   let box1W = 330;
   rect(margin, y0 + 12, box1W, legendH - 24, 14);
 
-  //tre libri di esempio con altezze diverse
+  //quattro libri di esempio con altezze diverse
   noStroke();
   fill(colSchool);
-  rect(margin + 22, midY + 14 - 14, bookWidth, 14);
+  rect(margin + 22 + 11, midY -20, bookWidth, legendH/2, 2);
+  fill(header);//etichette
+  rect(margin + 22 + 11 + 1, midY -20 + 5, bookWidth-2, 3);
+  rect(margin + 22 + 11, midY -21 + 25, bookWidth, 8);
+
   fill(colPublic);
-  rect(margin + 22 + 11, midY + 14 - 22, bookWidth, 22);
+  rect(margin + 22 + 22, midY + 14 - 22, bookWidth, legendH/3, 2);
+  fill(header);//etichette
+  rect(margin + 22 + 22 + 1, midY + 14 - 22 + 5, bookWidth-2, 3);
+  rect(margin + 22 + 22, midY -19 + 25, bookWidth, 8);
+
   fill(colPrison);
-  rect(margin + 22 + 22, midY + 14 - 30, bookWidth, 30);
+  rect(margin + 22 + 22 + 11, midY + 14 - 38, bookWidth, legendH/2 +4, 2);
+  fill(header);//etichette
+  rect(margin + 22 + 22 + 11 + 1, midY + 14 - 38 + 5, bookWidth-2, 3);
+  rect(margin + 22 + 22 + 11, midY -22 + 25, bookWidth, 8);
+
+  fill(colMultiple);
+  rect(margin + 22 + 22 + 22, midY + 14 - 30, bookWidth, legendH/2 -4, 2);
+  fill(header);//etichette
+  rect(margin + 22 + 22 + 22 + 1,  midY + 14 - 30 + 5, bookWidth-2, 3);
+  rect(margin + 22 + 22 + 22, midY -20 + 25, bookWidth, 8);
+
 
   fill(255);
-  textFont(fontFamily);
   textStyle(NORMAL);
-  textSize(11);
+  textSize(textAnnotations);
   textAlign(LEFT, CENTER);
-  text("Glyph Height = Total bans per title", margin + 80, midY);
+  text("Book height = total bans per title", margin + 90, midY);
 
   //riquadro 2: colore uguale al contesto di censura
   let box2X = margin + box1W + 20;
@@ -570,7 +604,7 @@ function drawLegenda() {
 
   noStroke();
   fill(255);
-  text("Context of censorship =", box2X + 22, midY);
+  text("Context of censorship =", box2X + 30, midY);
   let x = box2X + 22 + textWidth("Context of censorship =") + 26;
 
   let nomi = ["School", "Public Library", "Prison", "Multiple Context"];
@@ -582,6 +616,29 @@ function drawLegenda() {
     text(nomi[i], x + 24, midY);
     x = x + 24 + textWidth(nomi[i]) + 30;
   }
+
+  //libro = 1 libro
+  //scaffale
+  push();
+  noFill();
+  stroke(sfondo);
+  strokeWeight(shelfHeight);
+  rect(width-timeline, headerHeight + 5, timeline - margin, legendH/2 +20);
+  pop();
+  //libro
+  noStroke();
+  fill(255);
+  rect(width-timeline + margin, midY + 14 - 32, bookWidth, legendH/2 +4, 2);
+  //etichette
+  fill(header);
+  rect(width-timeline + margin+1, midY + 14 - 32 + 5, bookWidth-2, 3);
+  rect(width-timeline + margin, midY + 14 - 32 + 28, bookWidth, 8);
+  //testo
+  fill(255);
+  textSize(textAnnotations);
+  textStyle(BOLD);
+  textAlign(LEFT, CENTER);
+  text(" = 1 book", width-timeline + margin + bookWidth + 10, midY + 14 - 32 + 4 + 30/2);
 
   pop();
 }
@@ -623,7 +680,7 @@ function drawTimeline() {
     //anno a sinistra del pallino
     fill(255);
     textStyle(BOLD);
-    textSize(12);
+    textSize(textAnnotations);
     textAlign(RIGHT, CENTER);
     text(anno, x - 12, y);
   }
@@ -631,7 +688,7 @@ function drawTimeline() {
   //anello fermo per capire in che hanno siamo  
   stroke(255);
   strokeWeight(1);
-  fill(green2);
+  fill(sfondo);
   circle(xAnello, tlCy, 18);
   pop();
 }
@@ -784,7 +841,7 @@ function drawTimeline() {
     //anno a sinistra del pallino
     fill(255);
     textStyle(BOLD);
-    textSize(12);
+    textSize(textAnnotations);
     textAlign(RIGHT, CENTER);
     text(anno, x - 12, y);
   }
@@ -792,7 +849,7 @@ function drawTimeline() {
   //anello fermo per capire in che hanno siamo  
   stroke(255);
   strokeWeight(1);
-  fill(green2);
+  fill(sfondo);
   circle(xAnello, tlCy, 18);
   pop();
 }
@@ -850,17 +907,9 @@ function loadStyle() {
   let text = (name) => css.getPropertyValue(name).trim();
   let number = (name) => parseFloat(text(name));
 
-  green1 = text('--green1');
-  green2 = text('--green2');
-  greenHover = text('--greenHover');
-  lineColor = text('--lineColor');
-
   fontFamily = text('--font');
-  labelSize = number('--testo-dimensione');
 
   margin = number('--margine');
-  labelWidth = number('--etichetta-larghezza');
-  bookWidth = number('--libro-larghezza');
   bookGap = number('--libro-spazio');
   shelfHeight = number('--tavola-spessore');
 }

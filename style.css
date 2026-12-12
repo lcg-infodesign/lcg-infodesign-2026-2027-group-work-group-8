@@ -1,33 +1,22 @@
 :root {
-  /* colori */
-  --green1: #2d2c2a;
-  --green2: #191b14;
-  --greenHover: #23251c;
-  --lineColor: #2d2c2a;
-  
   /* testo */
   --font: "Roboto Mono","Courier New", monospace,Arial, sans-serif;
-  --testo-dimensione: 12px;
 
   /* libri e scaffali (in pixel) */
-  --libro-larghezza: 8px;
   --libro-spazio: 2.5px;
-  --libro-altezza: 48px;
   --tavola-spessore: 5px;
-  --scaffale-spazio: 22px;
   --margine: 20px;
-  --etichetta-larghezza: 190px;
 }
 
 html, body {
   margin: 0;
   height: 100%;
-  background: var(--sfondo);
+  overflow: hidden;
 }
 
 canvas {
-  position: fixed;
-  top: 0;
+  position: fixed; /* il canvas rimane fisso anche se la pagina scrolla */
+  top: 0; /* il canvas parte dall'angolo in alto a sinistra */
   left: 0;
-  display: block;
+  display: block; /* rimuove lo spazio bianco sotto il canvas */
 }
