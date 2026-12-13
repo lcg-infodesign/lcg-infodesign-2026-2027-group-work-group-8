@@ -17,6 +17,15 @@ let reasoncategories = {
 let reasonKeys = ["drug_or_alcohol_content", "language_profanity", "legal_compliance", "lgbtq_themes", "political_content", "racial_themes", "religious_objection", "sexual_content", "violence", "unspecified"
 ];
 
+//STATI
+let stateKeys = [
+  "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
+  "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
+  "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
+  "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
+  "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY"
+];
+
 // ---COLORI SITO---
 let header = "#2d2c2a";
 let sfondo = "#191b14";
@@ -92,6 +101,9 @@ async function setup() {
   await document.fonts.load("12px 'Roboto Mono'");
   await document.fonts.load("700 30px 'Roboto Mono'"); //grassetto
 
+  //mappa
+  await caricaMappa();
+
   let data = await loadTable("assets/banned_index.csv", ",", "header");
 
   for (let row = 0; row < data.getRowCount(); row++) {
@@ -129,7 +141,8 @@ async function setup() {
       author: (data.getString(row, "book_author") || "Unknown author").trim(),
       reasons: reasons,
       context: context,
-      year: year //serve alla linea del tempo
+      year: year, //serve alla linea del tempo
+      state: (data.getString(row, "state_or_province") || "").trim()
     });
   }
 
@@ -177,7 +190,8 @@ function draw() {
   //compare la mano sopra i pulsanti e i libri cliccabili
   if (sopraBottone(backButton) || sopraBottone(guideButton) || sopraTimeline() || 
      (libroSelezionato === null && mouseY > shelfTopY() && trovaLibroSottoMouse() !== null) ||
-     (libroSelezionato !== null && sopraBottoneChiudiScheda())) {
+     (libroSelezionato !== null && sopraBottoneChiudiScheda()) ||
+     sopraBottone(precBtn) || sopraBottone(succBtn)) {
     cursor(HAND);
   } else {
     cursor(ARROW);
@@ -308,11 +322,19 @@ function buildLibri() {
     let r = rows[i];
     if (r.year > annoSelezionato) continue; //linea del tempo: solo le censure fino all'anno scelto
     if (libriById[r.id] === undefined) { //se il libro non c'è ancora, lo creo
-      libriById[r.id] = {id: r.id, title: r.title, author: r.author, nBans: 0, tipi: {}, motivi: {}, nBanMotivi: {} };
+      libriById[r.id] = {id: r.id, title: r.title, author: r.author, nBans: 0, tipi: {}, motivi: {}, nBanMotivi: {}, stati: {} };
       ids.push(r.id);
     }
     let libro = libriById[r.id];
     libro.nBans = libro.nBans + 1; //ogni riga è una censura
+    if (r.state !== "" && r.state === "Federal") {
+      for (let s = 0; s < stateKeys.length; s++) {
+        let k = stateKeys[s];
+        libro.stati[k] = (libro.stati[k] || 0) + 1;
+      }
+    } else {
+      libro.stati[r.state] = (libro.stati[r.state] || 0) + 1; //numero censure nello stato
+    }
     if (r.context !== "") {
       libro.tipi[r.context] = true; //segno in quale contesto è stato censurato
     }
@@ -816,10 +838,14 @@ function mousePressed(){
     legendaAperta = !legendaAperta;
   }
 
-  //bottone chiusura scheda libro
+  //bottoni scheda libro
   if (libroSelezionato !== null) {
     if (sopraBottoneChiudiScheda()) {
       libroSelezionato = null; //chiude la scheda
+    } else if (sopraBottone(precBtn)) {
+      cambiaLibro(-1); //libro precedente
+    } else if (sopraBottone(succBtn)) {
+      cambiaLibro(1); //libro successivo
     }
     return; //se è aperta la scheda libro, non si può cliccare su altri libri
   }

@@ -1,5 +1,42 @@
 let libroSelezionato = null;
 let closeBtn = { x: 0, y: 0, r: 12 };
+let precBtn = { x: -100, y: 0, w: 0, h: 0 };
+let succBtn = { x: -100, y: 0, w: 0, h: 0 };
+
+//MAPPA 
+let mappaContorni = null; //png con contorni degli stati
+let mappaStati = {}; //png per stato colorato (es. mappaStati["TX"] = immagine)
+
+//carica tutti i png
+async function caricaMappa() {
+  mappaContorni = await loadImage("assets/map/base.png");
+  for (let i = 0; i < stateKeys.length; i++) {
+    let codice = stateKeys[i];
+    mappaStati[codice] = await loadImage("assets/map/" + codice + ".png"); 
+  }
+}
+
+function disegnaMappa(x, y, w, h, libro) {
+  if (mappaContorni === null) return;
+
+  let scala = min(w / mappaContorni.width, h / mappaContorni.height);
+  let mw = mappaContorni.width * scala;
+  let mh = mappaContorni.height * scala;
+  let mx = x + (w - mw) / 2;
+  let my = y + (h - mh) / 2;
+
+  //disegno stati in cui avviene la censura e poi i contorni
+  for (let i = 0; i < stateKeys.length; i++) {
+    let codice = stateKeys[i];
+    if (libro.stati[codice] !== undefined && mappaStati[codice] !== undefined) {
+      image(mappaStati[codice], mx, my, mw, mh);
+    }
+  }
+  noTint();
+
+  //contorni stati
+  image(mappaContorni, mx, my, mw, mh);
+}
 
 //restituisce il libro sotto il cursore, o null
 function trovaLibroSottoMouse() {
@@ -19,6 +56,24 @@ function trovaLibroSottoMouse() {
   return null;
 }
 
+function indiceLibroSelezionato(){
+  for (let i = 0; i < libri.length; i++) {
+    if (libri[i] === libroSelezionato) {
+      return i;
+    }
+  }
+  return -1; //nel caso in cui non sia selezionato alcun libro
+}
+
+function cambiaLibro(direzione) {
+  let i = indiceLibroSelezionato();
+  if (i === -1) return;
+  let nuovo = i + direzione;
+  if (nuovo >= 0 && nuovo < libri.length) { //se il libro esiste, si cambia il libro
+    libroSelezionato = libri[nuovo];
+  }
+}
+
 function sopraBottoneChiudiScheda() {
   if (libroSelezionato === null) return false;
 
@@ -29,8 +84,7 @@ function sopraBottoneChiudiScheda() {
   return false;
 }
 
-//spezza un testo in più righe, in modo che ognuna stia dentro maxW pixel
-//usa textSize e textStyle già impostati: vanno impostati prima di chiamarla
+//spezza un testo in più righe, in modo che ognuna stia dentro lo spazio disponibile
 function numeroRigheDiTesto(testo, spazioTesto) {
   let parole = testo.split(" ");
   let righe = [];
@@ -59,12 +113,24 @@ function numeroRigheDiTesto(testo, spazioTesto) {
   return righe;
 }
 
+//mette ... se il titolo e l'autore non stanno nel dorso
+function accorciaTesto(testo, maxSpazio) {
+  if (textWidth(testo) <= maxSpazio) {
+    return testo;
+  }
+  while (testo.length > 1 && textWidth(testo + "...") > maxSpazio) {
+    testo = testo.substring(0, testo.length - 1);
+  }
+  return testo + "...";
+}
 
 
 // ---DISEGNO SCHEDA LIBRO---
 
 function drawSchedaLibro() {
   if (libroSelezionato === null) return;
+
+  let indice = indiceLibroSelezionato();
 
   push();
   //trasparenza scura sullo sfondo
@@ -238,16 +304,34 @@ function drawSchedaLibro() {
 
   }
 
+  //MAPPA STATI
+  let paginaDxX = boxX + bordo + pagW;
+  disegnaMappa(paginaDxX + 40, boxY + bordo + 20, pagW - 80, pagH * 0.45, libroSelezionato);
 
 
+  //dorsi dei libri
+  disegnaDorsi();
 
+  //freccine per cambio libro
+  //sx, non c'è se è il primo libro
+  if (indice > 0) {
+    fill(255);
+    triangle(boxX - 75, boxY + boxH/2, boxX - 50, boxY + boxH/2 - 20, boxX - 50, boxY + boxH/2 + 20);
+    precBtn = { x: boxX - 75, y: boxY + boxH/2 - 20, w: 25, h: 40 };
+  }
+
+  //dx, non c'è se è l'ultimo libro
+  if (indice !== -1 && indice < libri.length - 1) {
+    fill(255);
+    triangle(boxX + boxW + 75, boxY + boxH/2, boxX + boxW + 50, boxY + boxH/2 - 20, boxX + boxW + 50, boxY + boxH/2 + 20);
+    succBtn = { x: boxX + boxW + 50, y: boxY + boxH/2 - 20, w: 25, h: 40 };
+  }
 
   //pulsante chiudi scheda libro
   let closeR = 12;
   let closeX = width / 2;
   let closeY = boxY + boxH + 24;
   closeBtn = { x: closeX, y: closeY, r: closeR };
-
 
   fill(255);
   circle(closeX, closeY, closeR * 2);
@@ -257,4 +341,77 @@ function drawSchedaLibro() {
   line(closeX + 5, closeY - 5, closeX - 5, closeY + 5);
 
   pop();
+}
+
+function disegnaDorsi(){
+  let indice = indiceLibroSelezionato();
+
+  let dorsoW = width*0.06;
+  let dorsoH = (height-(headerHeight + legendH))*0.70;
+  let dorsoPX = margin + 1.5*dorsoW;
+  let dorsoSX = width - 1.5*dorsoW - dorsoW;
+  let dorsoY = 0;
+
+  if(legendaAperta === true) {
+    dorsoY = (height - dorsoH - legendH -headerHeight - 30) / 2 + legendH + headerHeight;
+  } else {
+    dorsoY = (height - dorsoH - headerHeight - 30) / 2 + headerHeight;
+  }
+
+  
+  let zonaTesto = dorsoH*0.4; 
+
+  //libro precedente
+  if (indice > 0) {
+    push();
+    fill(libri[indice-1].colore);
+    rect(dorsoPX, dorsoY, dorsoW, dorsoH, 10);
+    //etichette
+    fill(sfondo);
+    rect(dorsoPX+dorsoW/8, dorsoY+dorsoH/12, dorsoW-dorsoW/4, dorsoH/12);
+    rect(dorsoPX, dorsoY+dorsoH*8/12, dorsoW, dorsoH/6);
+    //scritte
+    translate(dorsoPX + dorsoW / 2, (dorsoY+dorsoH/12 + 2*dorsoH/12 + dorsoY+dorsoH*8/12) / 2);
+    rotate(-HALF_PI);
+    textAlign(CENTER);
+    //titolo
+    fill(sfondo);
+    textStyle(BOLD);
+    textSize(textBody);
+    text(accorciaTesto((libri[indice-1].title || "UNTITLED").toUpperCase(), zonaTesto), dorsoH/24, -dorsoW/7);
+    //autore
+    fill(sfondo);
+    textStyle(NORMAL);
+    textSize(textAnnotations);
+    text(accorciaTesto((libri[indice-1].author || "Unknown author"), zonaTesto), dorsoH/24, dorsoW/12);
+    pop();
+  }
+  
+
+  //libro successivo
+  if (indice < libri.length - 1) {
+    push();
+    fill(libri[indice+1].colore);
+    rect(dorsoSX, dorsoY, dorsoW, dorsoH, 10);
+    //etichette
+    fill(sfondo);
+    rect(dorsoSX+dorsoW/8, dorsoY+dorsoH/12, dorsoW-dorsoW/4, dorsoH/12);
+    rect(dorsoSX, dorsoY+dorsoH*8/12, dorsoW, dorsoH/6);
+
+    translate(dorsoSX + dorsoW / 2, (dorsoY+dorsoH/12 + 2*dorsoH/12 + dorsoY+dorsoH*8/12) / 2);
+    rotate(-HALF_PI);
+    textAlign(CENTER);
+    //titolo
+    fill(sfondo);
+    textStyle(BOLD);
+    textSize(textBody);
+    text(accorciaTesto((libri[indice+1].title || "UNTITLED").toUpperCase(), zonaTesto), dorsoH/24, -dorsoW/7);
+    //autore
+    fill(sfondo);
+    textStyle(NORMAL);
+    textSize(textAnnotations);
+    text(accorciaTesto((libri[indice+1].author || "Unknown author"), zonaTesto), dorsoH/24, dorsoW/12);
+    pop();
+  }
+
 }
