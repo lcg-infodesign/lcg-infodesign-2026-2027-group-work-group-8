@@ -40,7 +40,7 @@ let textAnnotations = 12;
 
 //dichiarazione
 let headerHeight = 100;
-let timeline = 150;    
+let timeline = 170;    
 let bookWidth = 8;   
 let ultimaBookWidth = 8; //ultima larghezza del libro, per capire se è cambiata e ricalcolare il layout    
 
@@ -144,7 +144,7 @@ async function setup() {
   selectedName = reasoncategories[selectedLibreria];
 
   //anno passato nell'URL dalla libreria principale
-  let annoUrl = parseInt(decodeURIComponent(params['anno'] || '0'));
+  let annoUrl = parseInt(decodeURIComponent(params['anno'] || '2026')); //se non c'è l'anno nell'URL, si prende 2026
   if (!isNaN(annoUrl)) {
     annoSelezionato = constrain(annoUrl, annoInizio, annoFine);
     ruota = annoSelezionato; //la rotella parte già sull'anno giusto
@@ -667,7 +667,7 @@ function drawTimeline() {
   tlR = (bottom - top) * 0.5;           //raggio (più è grande meno è curva)
   xAnello = width - margin - 50;        //l'anello sta vicino al bordo destro
   tlCx = xAnello + tlR;                 //il centro del cerchio è fuori dallo schermo
-  tlCy = top + (bottom - top) * 0.5;    //altezza dell'anello (0.5 = a metà)
+  tlCy = top + (bottom - top) * 0.55;    //altezza dell'anello (0.5 = a metà)
 
   //la rotella si avvicina piano piano all'anno scelto (funzione di p5js)
   ruota = lerp(ruota, annoSelezionato, 0.15); 
@@ -688,27 +688,45 @@ function drawTimeline() {
     let x = tlCx + tlR * cos(a);
     let y = tlCy + tlR * sin(a); //Convertono le coordinate da radianti a x e y per disegnarli nell'anello
 
-    //pallino
-    noStroke();
-    fill(255);
+    //pallino: se l'anno è già sommato nella libreria è bianco se viene dopo è vuoto
+    if (anno <= annoSelezionato) {
+      noStroke();
+      fill(255);
+    } else {
+      stroke(255);
+      strokeWeight(1);
+      fill(sfondo);
+    }
     circle(x, y, 13);
 
-    //anno a sinistra del pallino
-    fill(255);
+    //anno a sinistra del pallino: bianco se è già sommato, più trasparente se viene dopo
+    noStroke();
+    if (anno <= annoSelezionato) {
+      fill(255);
+    } else {
+      fill(255, 120);
+    }
     textStyle(BOLD);
     textSize(textAnnotations);
     textAlign(RIGHT, CENTER);
     text(anno, x - 12, y);
   }
 
-  //anello fermo per capire in che hanno siamo  
+  //anello fermo per capire in che anno siamo
   stroke(255);
   strokeWeight(1);
   fill(sfondo);
   circle(xAnello, tlCy, 18);
-  pop();
-}
 
+  //pallino pieno dentro l'anello: anche l'anno selezionato è contato
+  noStroke();
+  fill(255);
+  circle(xAnello, tlCy, 9);
+
+  pop();
+  }
+
+  
 //da l'angolo sull'anello in base all'anno
 function annoAngolo(anno) {
   return PI - (anno - ruota) * passo;//l'anno davanti all'anello sta a PI (a sinistra del centro) quindi quelli dopo scendono e quelli prima salgono
@@ -738,8 +756,8 @@ function updateTimeline() {
   let anno = annoSottoMouse();
   if (anno !== null && anno !== annoSelezionato) {
     annoSelezionato = anno;
-    buildScaffali(); //ricalcola i conteggi solo quando l'anno cambia
-  }
+    buildScaffali(); //ricalcola i conteggi e aggiorna l'URL
+    }
 }
 
 //rotellina: giù = anno dopo, su = anno prima
@@ -751,8 +769,14 @@ function scrollTimeline(delta) {
   scrollAccumulo = 0;
   if (anno !== annoSelezionato) {
     annoSelezionato = anno;
-    buildScaffali();
+    buildScaffali(); //ricalcola i conteggi e aggiorna l'URL
   }
+}
+
+function buildScaffali() {
+  buildLibri();
+  layoutLibri();
+  history.replaceState(null, "", "?reason=" + selectedLibreria + "&anno=" + annoSelezionato); //URL con motivazione e anno, senza ricaricare
 }
 
 
@@ -766,15 +790,7 @@ function mouseWheel(event) {
     //altrimenti fa scorrere la libreria (drawLibreria la tiene dentro i limiti)
     scrollY = scrollY + event.delta;
   }
-  
-  //scorrimetno libreria
-  scrollY += event.deltaY;
   return false; // Evita lo scroll dell'intera pagina web
-}
-
-function buildScaffali() {
-  buildLibri();
-  layoutLibri();
 }
 
 function mousePressed(){
