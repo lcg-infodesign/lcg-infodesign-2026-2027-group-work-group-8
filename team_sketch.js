@@ -162,28 +162,7 @@ function drawIntestazione() {
   textSize(textBody);
   text("USA banned index archive", margin + titleW + 14, midY + 8);
 
-  // barra ricerca
-  let searchX = width * 0.34;
-  let searchW = width * 0.33;
-  let searchH = 28;
-  fill(sfondo);
-  rect(searchX, midY - searchH / 2, searchW, searchH, 8);
-
-  fill(255);
-  textStyle(BOLD);
-  textSize(textAnnotations);
-  textAlign(LEFT, CENTER);
-  text("SEARCH", searchX + 12, midY);
-
-  // lente ingrandimento
-  noFill();
-  stroke(lineColor);
-  strokeWeight(1.3);
-  let cx = searchX + searchW - 18;
-  let cy = midY - 1;
-  circle(cx, cy, 9);
-  line(cx + 3.5, cy + 3.5, cx + 7, cy + 7);
-
+ 
   // menu dx
   noStroke();
   fill(255);
