@@ -250,7 +250,7 @@ function drawIntestazione() {
   textStyle(BOLD);
   textSize(textAnnotations);
   textAlign(LEFT, CENTER);
-  text("Find a book", searchX + 12, midY);
+  text("Find any book", searchX + 12, midY);
 
   //lente d'ingrandimento
   noFill();

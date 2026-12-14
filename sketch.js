@@ -157,7 +157,7 @@ async function setup() {
   
   //barra di ricerca: una casella di testo appoggiata sopra la barra disegnata
   barraRicerca = createInput("");                          //crea la casella, vuota
-  barraRicerca.attribute("placeholder", "SEARCH A TITLE"); //scritta che si vede quando è vuota
+  barraRicerca.attribute("placeholder", " Find any book"); //scritta che si vede quando è vuota
   barraRicerca.class("ricerca");                           //lo stile è in style.css
   barraRicerca.input(cercaLibri);                          //a ogni lettera scritta parte cercaLibri
   posizionaRicerca();                                      //la mette sopra la barra disegnata
