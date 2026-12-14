@@ -43,7 +43,7 @@ async function setup() {
   await document.fonts.load("12px 'Roboto Mono'"); 
   await document.fonts.load("700 30px 'Roboto Mono'"); // font usato per il titolo
 
-  caricaMappaEDati();
+  //caricaMappaEDati();
 }
 
 
@@ -244,12 +244,19 @@ async function caricaMappaEDati() {
     }
   }
 
-  //immagini
+  //immagini: base e tutti gli stati in parallelo
   mappaContorni = await loadImage("assets/map/base.png");
+
+  let richieste = [];
   for (let i = 0; i < stateKeys.length; i++) {
     let codice = stateKeys[i];
-    mappaStati[codice] = await loadImage("assets/map/" + codice + ".png");
+    richieste.push(
+      loadImage("assets/map/" + codice + ".png").then((img) => {
+        mappaStati[codice] = img;
+      })
+    );
   }
+  await Promise.all(richieste); //il caricamento parte tutto insieme
 
   mappaPronta = true;
 }
