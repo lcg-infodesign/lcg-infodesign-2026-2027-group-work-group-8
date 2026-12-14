@@ -579,7 +579,7 @@ function annoSottoMouse() {
   return null;
 }
 
-//true se il mouse è sopra un anno (usata da sketch.js per la manina e il click)
+//true se il mouse è sopra un anno 
 function sopraTimeline() {
   return annoSottoMouse() !== null;
 }
@@ -623,11 +623,11 @@ function voceMenuSottoMouse() {
 }
 
 function mousePressed() {
-  //RICERCA: click su un risultato, si apre lo scaffale con la scheda del libro
+    //RICERCA: click su un risultato, si apre lo scaffale con il libro evidenziato
   let n = risultatoSottoMouse(); //numero del risultato cliccato (o null)
   if (n !== null) {
     let libro = risultati[n];    //il libro cliccato
-    window.location.href = "scaffale.html?reason=" + libro.motivo + "&anno=" + annoFine + "&libro=" + libro.id; //apro lo scaffale nel 2026, con l'id del libro
+    window.location.href = "scaffale.html?reason=" + libro.motivo + "&anno=" + annoFine + "&libro=" + libro.id; //apro lo scaffale nel 2026, con l'id del libro da evidenziare
     return;                      //mi fermo: il click non deve fare altro
   }
 
@@ -682,7 +682,7 @@ function posizionaRicerca() {
   barraRicerca.size(width * 0.33 - 30, searchH); //30 px in meno per lasciare libera la lente
 }
 
-//rende un testo facile da confrontare: minuscolo, senza punteggiatura e senza spazi ai lati
+//rende il testo facile da confrontare: minuscolo, senza punteggiatura e senza spazi ai lati
 function pulisci(testo) {
   testo = testo.toLowerCase();
   testo = testo.replaceAll("'", "");

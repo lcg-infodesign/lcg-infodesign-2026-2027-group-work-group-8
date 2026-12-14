@@ -98,6 +98,8 @@ let xAnello;
 let barraRicerca;        //la casella dove si scrive (creata con createInput)
 let risultati = [];      //i libri trovati, da mostrare sotto la barra
 let rigaRisultatoH = 26; //altezza di una riga dei risultati
+let libroEvidenziato = null; //libro trovato con la ricerca: resta pieno, gli altri si spengono
+let vaiAlLibro = false;      //true finché la vista non è stata portata sul libro trovato
 
 async function setup() {
   loadStyle();
@@ -182,12 +184,13 @@ async function setup() {
   buildLibri();
   layoutLibri();
   
-  //libro passato nell'URL dalla ricerca: apro subito la sua scheda
+ //libro passato nell'URL dalla ricerca: lo evidenzio
   let idLibro = params['libro'];           //id del libro scritto nell'URL (undefined se non c'è)
   if (idLibro !== undefined) {             //solo se si arriva dalla ricerca
     for (let i = 0; i < libri.length; i++) {
       if (libri[i].id === idLibro) {       //è questo il libro cercato?
-        libroSelezionato = libri[i];       //sì: lo seleziono e la scheda si apre
+        libroEvidenziato = libri[i];       //sì: lo evidenzio (gli altri libri diventano spenti)
+        vaiAlLibro = true;                 //e porto la vista sulla sua riga
       }
     }
   }
@@ -573,6 +576,12 @@ function drawLibreria() {
     layoutLibri();
   }
 
+  //ricerca: la prima volta porto la vista sulla riga del libro trovato
+  if (vaiAlLibro === true && libroEvidenziato !== null) {
+    scrollY = constrain((libroEvidenziato.riga - 2) * rowH, 0, maxScroll); //lascio 2 righe sopra
+    vaiAlLibro = false; //lo faccio una volta sola, poi si scorre normalmente
+  }
+
   //libri
   noStroke();
   for (let i = 0; i < libri.length; i++) {
@@ -580,7 +589,11 @@ function drawLibreria() {
     if (libro.riga < primaRiga || libro.riga > ultimaRiga) continue;
     let boardY = top - scrollY + shelfHeight + libro.riga * rowH + rowH - shelfHeight;
     //libro
-    fill(libro.colore);
+    let colore = color(libro.colore);
+    if (libroEvidenziato !== null && libro !== libroEvidenziato) {
+    colore.setAlpha(50); //ricerca: gli altri libri sono spenti, resta pieno solo quello trovato
+    }
+    fill(colore);
     rect(libro.x, boardY - libro.h - 2, bookWidth, libro.h, 2);
     //etichette
     fill(sfondo);
@@ -865,7 +878,7 @@ function mouseWheel(event) {
 }
 
 function mousePressed(){
-    //RICERCA: click su un risultato, si apre lo scaffale con la scheda del libro
+      //RICERCA: click su un risultato, si apre lo scaffale con il libro evidenziato
   let n = risultatoSottoMouse(); //numero del risultato cliccato (o null)
   if (n !== null) {
     let libro = risultati[n];    //il libro cliccato
@@ -924,6 +937,7 @@ function mousePressed(){
   //scheda libro. Se il mouse è sopra la libreria, cerca se c'è un libro sotto il mouse e lo seleziona
   if (mouseY > shelfTopY()) { 
     let cliccato = trovaLibroSottoMouse();
+    libroEvidenziato = null; //ricerca: qualsiasi click sulla libreria toglie l'evidenziazione
     if (cliccato !== null) {
       selezionaLibro(cliccato);
       return; //apre la scheda libro
@@ -949,7 +963,7 @@ function posizionaRicerca() {
 function pulisci(testo) {
   testo = testo.toLowerCase();
   testo = testo.replaceAll("'", "");
-  testo = testo.replaceAll("’", ""); //apostrofo "curvo"
+  testo = testo.replaceAll("’", ""); 
   testo = testo.replaceAll(":", "");
   testo = testo.replaceAll(",", "");
   testo = testo.replaceAll(".", "");
