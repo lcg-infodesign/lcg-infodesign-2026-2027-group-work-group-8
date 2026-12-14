@@ -20,14 +20,30 @@ let alfa = 255; // trasparenza usata da riempi() e contorno()
 let u = 1; // unità di misura: si adatta alla larghezza della finestra
 let buttons = []; // bottoni disegnati in questo frame (servono per i clic)
 
+//MAPPA
+let stateKeys = [
+  "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
+  "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
+  "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
+  "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
+  "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY"
+];
+let mappaContorni = null; //png con contorni degli stati
+let mappaStati = {}; //png per stato colorato (es. mappaStati["TX"] = immagine)
+let conteggioStati = {}; //quanti libri censurati ha ogni stato, conteggioStati["TX"] = 13827
+let maxConteggio = 1; //il valore più alto, per scalare l'intensità
+let mappaPronta = false;  //true quando dati e immagini sono caricati
+
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
   textFont("'Roboto Mono', 'Courier New', monospace"); 
 
   // font ROBOTO
-   await document.fonts.load("12px 'Roboto Mono'"); 
-   await document.fonts.load("700 30px 'Roboto Mono'"); // font usato per il titolo
+  await document.fonts.load("12px 'Roboto Mono'"); 
+  await document.fonts.load("700 30px 'Roboto Mono'"); // font usato per il titolo
+
+  caricaMappaEDati();
 }
 
 
@@ -104,6 +120,9 @@ disegnaBottone("next", width / 2 - 28 * u, height * 0.56, 118 * u, 50 * u, 2);
 // ---SCHERMATA 2 (mappa) ---
 function schermataFinale() {
   noStroke();
+  // mappa
+  disegnaMappa(width * 0.092, height * 0.08, width * 0.819, height * 0.70);
+
   riempi(TESTO);
   textAlign(LEFT, CENTER);
   textStyle(BOLD);
@@ -183,4 +202,85 @@ function contorno(c) {
 
 function windowResized() { // ridimensiona il canvas quando si ridimensiona la finestra
   resizeCanvas(windowWidth, windowHeight);
+}
+
+
+
+// ---MAPPA---
+
+//carica i dati e i png senza bloccare l'intro
+async function caricaMappaEDati() {
+  let data = await loadTable("assets/banned_index.csv", ",", "header");
+
+  //per ogni stato segno i book_id già contati: un libro conta una sola volta per stato
+  let libriPerStato = {};
+  for (let row = 0; row < data.getRowCount(); row++) {
+    // solo US
+    if (data.getString(row, "country").trim() !== "US") continue;
+
+    // solo dal 2000 al 2026
+    let year = parseInt((data.getString(row, "date_reported") || "").substring(0, 4));
+    if (isNaN(year) || year < 2000 || year > 2026) continue;
+
+    let stato = (data.getString(row, "state_or_province") || "").trim();
+    if (stato === "") continue;
+    let id = data.getString(row, "book_id");
+
+    if (libriPerStato[stato] === undefined) { //se lo stato non c'è ancora, lo creo
+      libriPerStato[stato] = {};
+      conteggioStati[stato] = 0;
+    }
+    if (libriPerStato[stato][id] !== true) { //se il libro non era ancora stato contato in questo stato
+      libriPerStato[stato][id] = true;
+      conteggioStati[stato] = conteggioStati[stato] + 1;
+    }
+  }
+
+  //il massimo tra i 50 stati, federal non conta
+  for (let i = 0; i < stateKeys.length; i++) {
+    let n = conteggioStati[stateKeys[i]] || 0;
+    if (n > maxConteggio) {
+      maxConteggio = n;
+    }
+  }
+
+  //immagini
+  mappaContorni = await loadImage("assets/map/base.png");
+  for (let i = 0; i < stateKeys.length; i++) {
+    let codice = stateKeys[i];
+    mappaStati[codice] = await loadImage("assets/map/" + codice + ".png");
+  }
+
+  mappaPronta = true;
+}
+
+//intensità di censura di uno stato, da 0 (nessun libro) a 1 (lo stato con più libri), in scala logaritmica --> dato che c'è molta differenza tra il maggiore e minore
+function intensita(codice) {
+  let n = conteggioStati[codice] || 0;
+  if (n === 0) return 0;
+  return log(1 + n) / log(1 + maxConteggio);
+}
+
+//disegno mappa
+function disegnaMappa(x, y, w, h) {
+  if (mappaPronta === false) return; //finché non è tutto caricato, non disegna nulla
+
+  let scala = min(w / mappaContorni.width, h / mappaContorni.height);
+  let mw = mappaContorni.width * scala;
+  let mh = mappaContorni.height * scala;
+  let mx = x + (w - mw) / 2;
+  let my = y + (h - mh) / 2;
+
+  //stati con trasparenza a seconda della censura
+  for (let i = 0; i < stateKeys.length; i++) {
+    let codice = stateKeys[i];
+    let a = lerp(30, 255, intensita(codice)) * (alfa / 255); //trasforma l'intensita da 0-1 a 30-255
+    tint(TESTO[0], TESTO[1], TESTO[2], a); //ricolora con il colore del testo
+    image(mappaStati[codice], mx, my, mw, mh);
+  }
+
+  //contorni
+  tint(255, 255, 255, alfa);
+  image(mappaContorni, mx, my, mw, mh);
+  noTint();
 }
