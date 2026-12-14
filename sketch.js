@@ -43,7 +43,7 @@ let counts = {}; // Quanti libri ha ogni motivazione
 let margin, bookGap, shelfHeight;
 let fontFamily;
 
-// ---COLORI SITO---
+// COLORI SITO
 let header = "#2d2c2a";
 let sfondo = "#1b1a14";
 let coloreHover = "#353025";
@@ -155,7 +155,7 @@ async function setup() {
   createCanvas(windowWidth, windowHeight);
   textFont(fontFamily);
   
-  //barra di ricerca: una casella di testo appoggiata sopra la barra disegnata
+  //barra di ricerca 
   barraRicerca = createInput("");                          //crea la casella, vuota
   barraRicerca.attribute("placeholder", " Find any book"); //scritta che si vede quando è vuota
   barraRicerca.class("ricerca");                           //lo stile è in style.css

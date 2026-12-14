@@ -26,7 +26,7 @@ let stateKeys = [
   "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY"
 ];
 
-// ---COLORI SITO---
+// COLORI SITO
 let header = "#2d2c2a";
 let sfondo = "#191b14";
 let coloreHover = "#23251c";
@@ -299,7 +299,7 @@ function drawIntestazione() {
 
 
 
-  // ---BARRA INFERIORE---
+  // BARRA INFERIORE
   //linee sopra e sotto la barra
   stroke(lineColor);
   strokeWeight(1);
@@ -461,7 +461,7 @@ function buildLibri() {
   }
 }
 
-// ---LAYOUT: in che riga e a che x sta ogni libro---
+// LAYOUT: in che riga e a che x sta ogni libro
 
 function layoutLibri() {
   areaLeft = margin + shelfHeight + 6;
@@ -500,7 +500,7 @@ function layoutLibri() {
   nRighe = riga + 1;
 }
 
-// ---DISEGNO---
+// DISEGNO
 
 //y dove inizia la scritta del titolo (si abbassa se la legenda è aperta)
 function titleTopY() {
