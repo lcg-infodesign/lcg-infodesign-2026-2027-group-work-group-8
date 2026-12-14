@@ -14,7 +14,7 @@ let colBusta5 = "#2d2c2a";
 let colBusta6 = "#454c2c";
 
 
-// elementi stile in style.css, letti da loadStyle
+// elementi stile in style.css (letti da loadstyle)
 let margin = 20;
 let fontFamily = "'Roboto Mono', monospace";
 
@@ -34,20 +34,19 @@ let navButtons = [];
 // membri team
 let membri = [
   {
-    nome: "MEMBER 01",
-    ruolo: "Data Visualization & Design",
-    descrizione: "Role description and project contribution.",
+    descrizione: "MEMBER 01",
+    nome: "Francesca Zonco",
+    ruolo: "Information researcher and coding",
     colore: colBusta1,
     testoColore: crema,
     tabPos: 0.12,
     fotoFile: "assets/facce-01.png",
-    foto: null,
     openOffset: 0
   },
   {
-    nome: "MEMBER 02",
-    ruolo: "Frontend & Creative Coding",
-    descrizione: "Role description and project contribution.",
+    descrizione: "MEMBER 02",
+    nome: "Margherita Vidal",
+    ruolo: "Visual designer and coding",
     colore: colBusta2,
     testoColore: sfondo,
     tabPos: 0.52,
@@ -56,9 +55,9 @@ let membri = [
     openOffset: 0
   },
   {
-    nome: "MEMBER 03",
-    ruolo: "Data Analysis & Research",
-    descrizione: "Role description and project contribution.",
+    descrizione: "MEMBER 03",
+    nome: "Valentina Beretta",
+    ruolo: "Coding",
     colore: colBusta3,
     testoColore: crema,
     tabPos: 0.30,
@@ -67,9 +66,9 @@ let membri = [
     openOffset: 0
   },
   {
-    nome: "MEMBER 04",
-    ruolo: "UX/UI & Editorial Design",
-    descrizione: "Role description and project contribution.",
+    descrizione: "MEMBER 04",
+    nome: "Virginia Degli Antoni",
+    ruolo: "Visual designer and coding",
     colore: colBusta4,
     testoColore: sfondo,
     tabPos: 0.72,
@@ -78,9 +77,9 @@ let membri = [
     openOffset: 0
   },
   {
-    nome: "MEMBER 05",
-    ruolo: "Archive & Methodology",
-    descrizione: "Role description and project contribution.",
+    descrizione: "MEMBER 05",
+    nome: "Marco Vignes",
+    ruolo: "Illustrations",
     colore: colBusta5,
     testoColore: crema,
     tabPos: 0.22,
@@ -89,13 +88,13 @@ let membri = [
     openOffset: 0
   },
   {
-    nome: "MEMBER 06",
-    ruolo: "Research & Content",
-    descrizione: "Role description and project contribution.",
+    descrizione: "MEMBER 06",
+    nome: "Sara Mezzaro",
+    ruolo: "Coding",
     colore: colBusta6,
     testoColore: crema,
     tabPos: 0.62,
-    fotoFile: null,
+    fotoFile: "assets/facce-06.png",
     foto: null,
     openOffset: 0
   }
@@ -231,14 +230,16 @@ function drawIntestazione() {
   text("TEAM", margin + 48, midY + 48);
 
   pop();
-}// disegno buste
+}
+
+// disegno buste
 function drawBuste() {
-  let startY = headerHeight + margin + 45;
+  let startY = headerHeight + margin + 28;
   let tabH = 34;
-  let tabW = min(260, width * 0.22);
-  let slant = 16;
-  let passoBase = (height - startY) / (membri.length + 0.5);
-  let spazioApertura = min(195, height * 0.25);
+  let tabW = max(60, min(260, width * 0.22));
+  let slant = min(16, tabW * 0.25);
+  let passoBase = (height - startY - margin - tabH) / membri.length;
+  let spazioApertura = min(130, height * 0.16);
 
   let posizioniY = [];
   let accumuloAperto = 0;
@@ -278,37 +279,29 @@ function drawBuste() {
     let colFinale = (bustaHover === i) ? lerpColor(colBase, color(crema), 0.14) : colBase;
 
     push();
-
     noStroke();
-    fill(0, 0, 0, 70);
-    rect(0, y - 3, width, 6);
-
     fill(colFinale);
-    stroke(sfondo);
-    strokeWeight(1);
 
-    beginShape();
-    vertex(0, y);
-    vertex(tabX, y);
-    vertex(tabX + slant, y - tabH);
-    vertex(tabX + tabW - slant, y - tabH);
-    vertex(tabX + tabW, y);
-    vertex(width, y);
-    vertex(width, height + 50);
-    vertex(0, height + 50);
-    endShape(CLOSE);
+    // linguetta (sovrapposizione a busta)
+    triangle(tabX - 0.5, y + 1, tabX + slant, y - tabH, tabX + slant + 0.5, y + 1);
+    rect(tabX + slant - 0.5, y - tabH, max(0, tabW - slant * 2 + 1), tabH + 1);
+    triangle(tabX + tabW - slant - 0.5, y + 1, tabX + tabW - slant, y - tabH, tabX + tabW + 0.5, y + 1);
 
-    noStroke();
+    // busta
+    rect(-1, y, width + 2, max(0, height - y + 60));
+
+    // testo linguetta
     fill(m.testoColore);
     textStyle(BOLD);
     textSize(textAnnotations);
     textAlign(CENTER, CENTER);
-    text(m.nome, tabX + tabW / 2, y - tabH / 2 + 1);
+    text(m.descrizione, tabX + tabW / 2, y - tabH / 2 + 1);
 
+    // etichetta sx
     textStyle(NORMAL);
     textSize(textAnnotations - 1);
     textAlign(LEFT, TOP);
-    text(nf(i + 1, 2) + " // TEAM", margin, y + 14);
+    text(nf(i + 1, 2) + " - TEAM", margin, y + 14);
 
     if (m.openOffset > 8) {
       drawContenutoBusta(m, y, m.openOffset);
@@ -351,17 +344,15 @@ function drawContenutoBusta(m, yBusta, altezzaAperta) {
   noStroke();
   fill(m.testoColore);
   textAlign(LEFT, TOP);
-  textStyle(BOLD);
-  textSize(textHeader - 4);
-  text(m.nome, testoX, areaY + 4);
+
 
   textStyle(BOLD);
   textSize(textBody);
-  text(m.ruolo.toUpperCase(), testoX, areaY + 32);
+  text(m.nome.toUpperCase(), testoX, areaY + 32);
 
   textStyle(NORMAL);
   textSize(textAnnotations);
-  text(m.descrizione, testoX, areaY + 58);
+  text(m.ruolo, testoX, areaY + 58);
 
   pop();
 }
@@ -396,7 +387,9 @@ function mousePressed() {
       bustaAperta = bustaHover;
     }
   }
-}// collegamento con style.css 
+}
+
+// collegamento con style.css 
 function loadStyle() {
   let css = getComputedStyle(document.documentElement);
   let text = (name) => css.getPropertyValue(name).trim();
@@ -408,4 +401,3 @@ function loadStyle() {
   let m = number("--margine");
   if (!isNaN(m)) margin = m;
 }
-
