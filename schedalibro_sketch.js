@@ -3,17 +3,49 @@ let closeBtn = { x: 0, y: 0, r: 12 };
 let precBtn = { x: -100, y: 0, w: 0, h: 0 };
 let succBtn = { x: -100, y: 0, w: 0, h: 0 };
 
+//history
+let historyScrollY = 0;
+let historyBox = null;
+let historyLibroAttuale = null;
+
 //MAPPA 
 let mappaContorni = null; //png con contorni degli stati
 let mappaStati = {}; //png per stato colorato (es. mappaStati["TX"] = immagine)
 
-//carica tutti i png
-async function caricaMappa() {
-  mappaContorni = await loadImage("assets/map/base.png");
+//carica i contorni della mappa
+async function caricaBaseMappa() {
+  if (mappaContorni === null) {
+    mappaContorni = await loadImage("assets/map/base.png");
+  }
+}
+
+//carica png stati
+async function caricaStatiMappa(libro) {
+  if (!libro || !libro.stati) return;
+  let daCaricare = [];
+
   for (let i = 0; i < stateKeys.length; i++) {
     let codice = stateKeys[i];
-    mappaStati[codice] = await loadImage("assets/map/" + codice + ".png"); 
+    if (libro.stati[codice] !== undefined && !mappaStati[codice]) {
+      daCaricare.push(
+        loadImage("assets/map/" + codice + ".png").then((img) => {
+          mappaStati[codice] = img;
+        })
+      );
+    }
   }
+
+  if (daCaricare.length > 0) {
+    await Promise.all(daCaricare); //prende tutte le richieste di stati da caricare e li carica insieme
+  }
+}
+
+async function selezionaLibro(libro) {
+  libroSelezionato = libro;
+  if (!libroSelezionato) return;
+
+  await caricaBaseMappa();
+  await caricaStatiMappa(libroSelezionato);
 }
 
 function disegnaMappa(x, y, w, h, libro) {
@@ -28,7 +60,7 @@ function disegnaMappa(x, y, w, h, libro) {
   //disegno stati in cui avviene la censura e poi i contorni
   for (let i = 0; i < stateKeys.length; i++) {
     let codice = stateKeys[i];
-    if (libro.stati[codice] !== undefined && mappaStati[codice] !== undefined) {
+    if (libro && libro.stati && libro.stati[codice] !== undefined && mappaStati[codice] !== undefined) {
       image(mappaStati[codice], mx, my, mw, mh);
     }
   }
@@ -70,7 +102,7 @@ function cambiaLibro(direzione) {
   if (i === -1) return;
   let nuovo = i + direzione;
   if (nuovo >= 0 && nuovo < libri.length) { //se il libro esiste, si cambia il libro
-    libroSelezionato = libri[nuovo];
+    selezionaLibro(libri[nuovo]);
   }
 }
 
@@ -253,7 +285,7 @@ function drawSchedaLibro() {
 
   // GRAFICO 2
   let spazioG2 = pagH - spazioScritte + spazioG1;
-  let grafico2Y = autoreY + interlinea + 5 + 10+ spazioG1;
+  let grafico2Y = autoreY + interlinea + 5 + 10 + spazioG1;
   let grafico2X = boxX + bordo + 40;
   
   //titolo grafico
@@ -308,6 +340,140 @@ function drawSchedaLibro() {
   let paginaDxX = boxX + bordo + pagW;
   disegnaMappa(paginaDxX + 40, boxY + bordo + 20, pagW - 80, pagH * 0.45, libroSelezionato);
 
+  //HISTORY
+  let historyX = paginaDxX + 40;
+  let historyY = boxY + bordo + 30 + pagH * 0.45;
+  let spazioHistory = boxY + bordo + pagH - historyY - 45;
+
+  push();
+  noFill();
+  stroke(sfondo);
+  rect(historyX, historyY, pagW - 2*40, spazioHistory, 2);
+
+  //titolo
+  fill(sfondo);
+  noStroke();
+  textSize(textAnnotations);
+  textAlign(LEFT, TOP);
+  text("HISTORY", historyX +15, historyY + 10);
+
+  stroke(sfondo);
+  strokeWeight(1);
+  line(historyX + 15, historyY + 30, historyX + pagW - 2*40 - 15, historyY + 30);
+
+  //elenco
+  //reset dello scroll quando si cambia il libro
+  if (historyLibroAttuale !== libroSelezionato) {
+    historyScrollY = 0;
+    historyLibroAttuale = libroSelezionato;
+  }
+
+  let voci = Array.isArray(libroSelezionato.history) ? libroSelezionato.history : []; //controlla se l'array esiste
+  let elencoX = historyX + 15;
+  let elencoY = historyY + 45;
+  let elencoW = (pagW - 2 * 40) - 50;
+  let elencoH = spazioHistory - 80;
+
+  let rigaH = 10;
+  let gapY = 15;
+  let totAltezzaLista = voci.length * (rigaH + gapY);
+  let maxScrollHistory = max(0, totAltezzaLista - elencoH);
+
+  let passoBase = 26;
+  let maxTestoW = max(10, elencoW - 24);
+  let extraY = 0;
+
+  historyScrollY = constrain(historyScrollY, 0, maxScrollHistory);
+  historyBox = {
+    x: elencoX,
+    y: elencoY,
+    w: elencoW,
+    h: elencoH,
+    maxScroll: maxScrollHistory
+  };
+
+  noStroke();
+  fill(sfondo);
+  textSize(textAnnotations - 2);
+  textAlign(LEFT, TOP);
+
+  for (let i = 0; i < voci.length; i++) {
+    let voce = voci[i];
+    let yVoce = elencoY + i * passoBase + extraY - historyScrollY;
+
+    let righe1 = numeroRigheDiTesto("- (date: " + (voce.date || "—") + ") " + (voce.status || "—"), maxTestoW);
+    let righe2 = numeroRigheDiTesto((voce.jurisdiction || "—"), maxTestoW);
+
+    let aCapo = 0;
+    if (righe1.length > 1) {
+      aCapo += (righe1.length - 1) * 11;
+    }
+    if (righe2.length > 1) {
+      aCapo += (righe2.length - 1) * 11;
+    }
+
+    if (yVoce + passoBase + aCapo >= elencoY - 20 && yVoce <= elencoY + elencoH + 20) {
+      text(righe1.join(" "), elencoX + 7, yVoce, maxTestoW);
+      text(righe2.join(" "), elencoX + 20, yVoce + 12 + (righe1.length > 1 ? (righe1.length - 1) * 11 : 0), maxTestoW);
+    }
+
+    if (aCapo > 0) {
+      extraY += aCapo + 4; //lascia più spazio quando il testo va a capo
+    }
+  }
+
+
+  //maschera sopra elenco
+  noStroke();
+  fill("#FAF9F6");
+  rect(historyX + 1, historyY - 16, (pagW - 2 * 40) - 2, 51);
+
+  //titolo e linea sopra la maschera
+  fill(sfondo);
+  textSize(textAnnotations);
+  textStyle(NORMAL);
+  textAlign(LEFT, TOP);
+  text("HISTORY", historyX + 15, historyY + 10);
+
+  stroke(sfondo);
+  strokeWeight(1);
+  line(historyX + 15, historyY + 30, historyX + pagW - 2 * 40 - 15, historyY + 30);
+
+  //maschera sotto elenco
+  let fondoBoxY = historyY + spazioHistory;
+  let sottoH = (boxY + bordo + pagH) - fondoBoxY;
+  if (sottoH > 0) {
+    noStroke();
+    fill("#FAF9F6");
+    rect(historyX, fondoBoxY -5, (pagW - 2 * 40) + 4, sottoH - 11);
+  }
+
+  //ridisegno bordo esterno box
+  noFill();
+  stroke(sfondo);
+  strokeWeight(1);
+  rect(historyX, historyY, pagW - 2 * 40, spazioHistory, 2);
+
+  //barra di scorrimento se l'elenco supera l'altezza
+  if (maxScrollHistory > 0) {
+    let trackW = 4;
+    let trackX = elencoX + elencoW - trackW + 15;
+    let cursoreH = max(14, (elencoH / totAltezzaLista) * elencoH);
+    let cursoreY = elencoY + (historyScrollY / maxScrollHistory) * (elencoH - cursoreH);
+
+    let cTraccia = color(sfondo);
+    cTraccia.setAlpha(45);
+
+
+    noStroke();
+    fill(cTraccia);
+    rect(trackX, elencoY, trackW, elencoH, 2);
+    fill(sfondo);
+    rect(trackX, cursoreY, trackW, cursoreH, 2);
+  }
+  
+
+  pop();
 
   //dorsi dei libri
   disegnaDorsi();
@@ -414,4 +580,19 @@ function disegnaDorsi(){
     pop();
   }
 
+}
+
+function mouseWheel(event){
+  if (
+    libroSelezionato !== null &&
+    historyBox &&
+    historyBox.maxScroll > 0 &&
+    mouseX >= historyBox.x &&
+    mouseX <= historyBox.x + historyBox.w &&
+    mouseY >= historyBox.y &&
+    mouseY <= historyBox.y + historyBox.h
+  ) {
+    historyScrollY = constrain(historyScrollY + event.delta, 0, historyBox.maxScroll);
+    return false;
+  }
 }

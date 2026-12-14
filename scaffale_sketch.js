@@ -103,7 +103,7 @@ async function setup() {
   await document.fonts.load("700 30px 'Roboto Mono'"); //grassetto
 
   //mappa
-  await caricaMappa();
+  await caricaBaseMappa()
 
   let data = await loadTable("assets/banned_index.csv", ",", "header");
 
@@ -135,7 +135,7 @@ async function setup() {
       context = "school";
     }
 
-    //oggetto pulito per riga con id, titolo, autore, motivazione, stato e anno
+    //oggetto pulito per riga con id, titolo, autore, motivazione, contesto, anno
     rows.push({
       id: data.getString(row, "book_id"),
       title: (data.getString(row, "book_title") || "").trim(),
@@ -143,8 +143,12 @@ async function setup() {
       reasons: reasons,
       context: context,
       year: year, //serve alla linea del tempo
-      state: (data.getString(row, "state_or_province") || "").trim()
+      state: (data.getString(row, "state_or_province") || "").trim(),
+      date: (data.getString(row, "date_reported") || "").trim(),
+      status: (data.getString(row, "status") || "").trim(),
+      jurisdiction: (data.getString(row, "jurisdiction") || "").trim()
     });
+
   }
 
   createCanvas(windowWidth, windowHeight);
@@ -334,7 +338,7 @@ function buildLibri() {
     let r = rows[i];
     if (r.year > annoSelezionato) continue; //linea del tempo: solo le censure fino all'anno scelto
     if (libriById[r.id] === undefined) { //se il libro non c'è ancora, lo creo
-      libriById[r.id] = {id: r.id, title: r.title, author: r.author, nBans: 0, tipi: {}, motivi: {}, nBanMotivi: {}, stati: {} };
+      libriById[r.id] = {id: r.id, title: r.title, author: r.author, nBans: 0, tipi: {}, motivi: {}, nBanMotivi: {}, stati: {}, history: [] };
       ids.push(r.id);
     }
     let libro = libriById[r.id];
@@ -355,6 +359,11 @@ function buildLibri() {
       let nBanMotivo = r.reasons[k];
       libro.nBanMotivi[nBanMotivo] = (libro.nBanMotivi[nBanMotivo] || 0) + 1;
     }
+    libro.history.push({
+      date: r.date || "",
+      status: r.status || "",
+      jurisdiction: r.jurisdiction || ""
+    });
   }
 
   // tengo solo i libri di questa categoria
@@ -890,7 +899,7 @@ function mousePressed(){
   if (mouseY > shelfTopY()) { 
     let cliccato = trovaLibroSottoMouse();
     if (cliccato !== null) {
-      libroSelezionato = cliccato;
+      selezionaLibro(cliccato);
       return; //apre la scheda libro
     }
   }

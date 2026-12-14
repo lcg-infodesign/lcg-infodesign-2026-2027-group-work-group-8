@@ -231,7 +231,9 @@ function drawIntestazione() {
   text("TEAM", margin + 48, midY + 48);
 
   pop();
-}// disegno buste
+}
+
+// disegno buste
 function drawBuste() {
   let startY = headerHeight + margin + 45;
   let tabH = 34;
