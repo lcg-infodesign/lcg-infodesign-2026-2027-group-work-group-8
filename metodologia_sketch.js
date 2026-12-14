@@ -1,6 +1,6 @@
 // ---COLORI SITO---
 let header = "#2d2c2a";
-let sfondo = "#191b14";
+let sfondo = "#1b1714";
 let coloreHover = "#23251c";
 let lineColor = "#2d2c2a";
 let crema = "#fdf6e3";

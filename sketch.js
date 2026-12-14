@@ -45,8 +45,8 @@ let fontFamily;
 
 // ---COLORI SITO---
 let header = "#2d2c2a";
-let sfondo = "#191b14";
-let coloreHover = "#23251c";
+let sfondo = "#1b1a14";
+let coloreHover = "#353025";
 let lineColor = "#2d2c2a";
 
 //dimensioni testi
