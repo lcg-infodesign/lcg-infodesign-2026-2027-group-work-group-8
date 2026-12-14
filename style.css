@@ -1,11 +1,4 @@
 :root {
-  /* colori */
-  --header: #2d2c2a;
-  --sfondo: #191b14;
-  --coloreHover: #23251c;
-  --lineColor: #2d2c2a;
-  --crema: #fdf6e3;
-
   /* testo */
   --font: "Roboto Mono", "Courier New", monospace, Arial, sans-serif;
 
@@ -19,8 +12,6 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background-color: var(--sfondo);
-  font-family: var(--font);
 }
 
 canvas {

@@ -65,6 +65,7 @@ let rows = [];                  //una voce per ogni riga valida del CSV {id, rea
 let shelves = [];               //gli scaffali da disegnare {key, label, count}
 const VISIBLE_SHELVES = 10;     //altezza di uno scaffale è sempre altezza libreria / 10
 let labelZone = null;           //spazio a destra per i nomi
+let menuButtons = [];           // [{ label, x, y, w, h }]
 
 //LINEA DEL TEMPO 
 let annoInizio = 2000;
@@ -160,7 +161,7 @@ function draw() {
   drawLibreriaMotivazioni();
   drawTimeline(); 
 
-  cursor(hoveredId !== null ? HAND : ARROW); //compare la mano quando puoi cliccare
+  cursor(hoveredId !== null || voceMenuSottoMouse() !== null? HAND : ARROW); //compare la mano quando puoi cliccare
 }
 
 //serve a ridimensionare il canvas quando si ridimensiona la finestra del browser
@@ -221,10 +222,20 @@ function drawIntestazione() {
   textStyle(BOLD);
   textSize(textBody);
   textAlign(LEFT, CENTER);
+  menuButtons = [];
   let navItems = ["HOME", "TEAM", "METHODOLOGY"];
   let itemx = width - margin;
+  let menuH = 24;
   for (let i = navItems.length - 1; i >= 0; i--) {
-    itemx -= textWidth(navItems[i]);
+    let w = textWidth(navItems[i]);
+    itemx -= w;
+    menuButtons.push({
+      label: navItems[i],
+      x: itemx,
+      y: midY - menuH / 2,
+      w: w,
+      h: menuH
+    });
     text(navItems[i], itemx, midY);
     itemx -= 45;
   }
@@ -584,10 +595,34 @@ function scrollTimeline(delta) {
   }
 }
 
+// MENU 
+function voceMenuSottoMouse() {
+  for (let i = 0; i < menuButtons.length; i++) {
+    let b = menuButtons[i];
+    if (mouseX >= b.x && mouseX <= b.x + b.w && mouseY >= b.y && mouseY <= b.y + b.h) {
+      return b.label;
+    }
+  }
+  return null;
+}
+
 function mousePressed() {
   //TIMELINE
   if (sopraTimeline()) {
     updateTimeline();
+    return;
+  }
+
+  //MENU
+  let voceCliccata = voceMenuSottoMouse();
+  if (voceCliccata !== null) {
+    if (voceCliccata === "HOME") {
+      window.location.href = "index.html";
+    } else if (voceCliccata === "TEAM") {
+      window.location.href = "team.html";
+    } else if (voceCliccata === "METHODOLOGY") {
+      window.location.href = "metodologia.html";
+    }
     return;
   }
 

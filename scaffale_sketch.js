@@ -79,6 +79,7 @@ let legendH = 70;
 let backButton = { x: 0, y: 0, w: 0, h: 0 };
 let guideButton = { x: 0, y: 0, w: 0, h: 0 };
 let hoverIndietro = false; //true se il mouse è sopra il pulsante indietro
+let menuButtons = []; // [{ label, x, y, w, h }]
 
 //LINEA DEL TEMPO 
 let annoInizio = 2000;
@@ -191,7 +192,7 @@ function draw() {
   if (sopraBottone(backButton) || sopraBottone(guideButton) || sopraTimeline() || 
      (libroSelezionato === null && mouseY > shelfTopY() && trovaLibroSottoMouse() !== null) ||
      (libroSelezionato !== null && sopraBottoneChiudiScheda()) ||
-     sopraBottone(precBtn) || sopraBottone(succBtn)) {
+     sopraBottone(precBtn) || sopraBottone(succBtn) || voceMenuSottoMouse() !== null) {
     cursor(HAND);
   } else {
     cursor(ARROW);
@@ -256,13 +257,24 @@ function drawIntestazione() {
   textStyle(BOLD);
   textSize(textBody);
   textAlign(LEFT, CENTER);
+  menuButtons = [];
   let navItems = ["HOME", "TEAM", "METHODOLOGY"];
   let itemx = width - margin;
+  let menuH = 24;
   for (let i = navItems.length - 1; i >= 0; i--) {
-    itemx -= textWidth(navItems[i]);
+    let w = textWidth(navItems[i]);
+    itemx -= w;
+    menuButtons.push({
+      label: navItems[i],
+      x: itemx,
+      y: midY - menuH / 2,
+      w: w,
+      h: menuH
+    });
     text(navItems[i], itemx, midY);
     itemx -= 45;
   }
+
 
 
   // ---BARRA INFERIORE---
@@ -801,6 +813,16 @@ function buildScaffali() {
   history.replaceState(null, "", "?reason=" + selectedLibreria + "&anno=" + annoSelezionato); //URL con motivazione e anno, senza ricaricare
 }
 
+// MENU 
+function voceMenuSottoMouse() {
+  for (let i = 0; i < menuButtons.length; i++) {
+    let b = menuButtons[i];
+    if (mouseX >= b.x && mouseX <= b.x + b.w && mouseY >= b.y && mouseY <= b.y + b.h) {
+      return b.label;
+    }
+  }
+  return null;
+}
 
 function mouseWheel(event) {
   if (libroSelezionato !== null) return false; //con la scheda aperta la libreria non scorre
@@ -821,6 +843,20 @@ function mousePressed(){
     updateTimeline();
     return;
   }
+
+  //MENU
+  let voceCliccata = voceMenuSottoMouse();
+  if (voceCliccata !== null) {
+    if (voceCliccata === "HOME") {
+      window.location.href = "index.html";
+    } else if (voceCliccata === "TEAM") {
+      window.location.href = "team.html";
+    } else if (voceCliccata === "METHODOLOGY") {
+      window.location.href = "metodologia.html";
+    }
+    return;
+  }
+
   //controllo se l'utente ha cliccato sul pulsante indietro
   if (hoverIndietro) {
     //torna alla pagina principale, con lo stesso anno

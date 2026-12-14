@@ -1,4 +1,4 @@
-// --- COLORI SITO (uguali a sketch.js e scaffale_sketch.js) ---
+// ---COLORI SITO---
 let header = "#2d2c2a";
 let sfondo = "#191b14";
 let coloreHover = "#23251c";
@@ -280,7 +280,7 @@ function drawContenuto() {
   let padBottom = 24;
   let titoloH = 28;
 
-  // calcola altezza totale per bloccare lo scorrimento
+  //calcola altezza totale per bloccare lo scorrimento
   let altezzaTotale = margin + 24;
   for (let i = 0; i < sezioni.length; i++) {
     let boxH = padTop + titoloH + sezioni[i].righe.length * interlinea + padBottom;
@@ -290,7 +290,7 @@ function drawContenuto() {
   maxScroll = max(0, altezzaTotale - visibleH);
   scrollY = constrain(scrollY, 0, maxScroll);
 
-  // salva le coordinate di ciascun box per disegnare prima il nastro e poi i riquadri
+  //salva le coordinate di ciascun box per disegnare prima il nastro e poi i riquadri
   let boxList = [];
   let y = headerHeight + margin + 24 - scrollY;
 
@@ -306,32 +306,34 @@ function drawContenuto() {
 
   push();
 
-  // --- NASTRO CREMA DI COLLEGAMENTO ---
-  noStroke();
-  fill(crema);
+  // --- NASTRO DI COLLEGAMENTO ---
+  push();
+  noFill();
+  stroke(crema);
+  strokeCap(ROUND);
+
   for (let i = 0; i < boxList.length - 1; i++) {
     let a = boxList[i];
     let b = boxList[i + 1];
 
-    let x1 = a.x + a.w - 15;
-    if (a.lato === "right") {
-      x1 = a.x + 80;
-    }
+    let x1 = a.lato === "right" ? a.x + 80 : a.x + a.w - 15;
     let y1 = a.y + a.h * 0.65;
 
-    let x2 = b.x + 120;
-    if (b.lato === "left") {
-      x2 = b.x + b.w - 120;
-    }
+    let x2 = b.lato === "left" ? b.x + b.w - 120 : b.x + 120;
     let y2 = b.y + 15;
 
-    beginShape();
-    vertex(x1, y1 - 12);
-    bezierVertex((x1 + x2) / 2, y1 - 30, (x1 + x2) / 2, y2 - 25, x2, y2);
-    vertex(x2 + 26, y2);
-    bezierVertex((x1 + x2) / 2 + 18, y2 - 5, (x1 + x2) / 2 + 18, y1 - 5, x1, y1 + 12);
-    endShape(CLOSE);
+    //controlla che tutte le coordinate siano numeri validi per non dare errore
+    if ([x1, y1, x2, y2].every(Number.isFinite)) {
+      let cx1 = (x1 + x2) / 2;
+      let cy1 = y1 - 25;
+      let cx2 = (x1 + x2) / 2;
+      let cy2 = y2 - 20;
+
+      strokeWeight(14);
+      bezier(x1, y1, cx1, cy1, cx2, cy2, x2, y2);
+    }
   }
+  pop();
 
   // --- RIQUADRI CON DOPPIA CORNICE ---
   for (let i = 0; i < sezioni.length; i++) {
