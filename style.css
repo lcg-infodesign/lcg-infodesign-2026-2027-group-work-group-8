@@ -1,6 +1,13 @@
 :root {
+  /* colori */
+  --header: #2d2c2a;
+  --sfondo: #191b14;
+  --coloreHover: #23251c;
+  --lineColor: #2d2c2a;
+  --crema: #fdf6e3;
+
   /* testo */
-  --font: "Roboto Mono","Courier New", monospace,Arial, sans-serif;
+  --font: "Roboto Mono", "Courier New", monospace, Arial, sans-serif;
 
   /* libri e scaffali (in pixel) */
   --libro-spazio: 2.5px;
@@ -12,11 +19,13 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
+  background-color: var(--sfondo);
+  font-family: var(--font);
 }
 
 canvas {
-  position: fixed; /* il canvas rimane fisso anche se la pagina scrolla */
-  top: 0; /* il canvas parte dall'angolo in alto a sinistra */
+  position: fixed; /* il canvas rimane fisso */
+  top: 0;          /* il canvas parte dall'angolo in alto a sinistra */
   left: 0;
-  display: block; /* rimuove lo spazio bianco sotto il canvas */
+  display: block;  /* rimuove lo spazio bianco sotto il canvas */
 }
