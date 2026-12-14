@@ -170,6 +170,16 @@ async function setup() {
 
   buildLibri();
   layoutLibri();
+  
+  //libro passato nell'URL dalla ricerca: apro subito la sua scheda
+  let idLibro = params['libro'];           //id del libro scritto nell'URL (undefined se non c'è)
+  if (idLibro !== undefined) {             //solo se si arriva dalla ricerca
+    for (let i = 0; i < libri.length; i++) {
+      if (libri[i].id === idLibro) {       //è questo il libro cercato?
+        libroSelezionato = libri[i];       //sì: lo seleziono e la scheda si apre
+      }
+    }
+  }
 }
 
 function draw() {
@@ -244,7 +254,7 @@ function drawIntestazione() {
   textStyle(BOLD);
   textSize(textAnnotations);
   textAlign(LEFT, CENTER);
-  text("SEARCH", searchX + 12, midY);
+  text("Find any book", searchX + 12, midY);
 
   //lente d'ingrandimento
   noFill();
