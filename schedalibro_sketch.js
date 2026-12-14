@@ -582,17 +582,3 @@ function disegnaDorsi(){
 
 }
 
-function mouseWheel(event){
-  if (
-    libroSelezionato !== null &&
-    historyBox &&
-    historyBox.maxScroll > 0 &&
-    mouseX >= historyBox.x &&
-    mouseX <= historyBox.x + historyBox.w &&
-    mouseY >= historyBox.y &&
-    mouseY <= historyBox.y + historyBox.h
-  ) {
-    historyScrollY = constrain(historyScrollY + event.delta, 0, historyBox.maxScroll);
-    return false;
-  }
-}

@@ -94,6 +94,10 @@ let scrollAccumulo = 0;     //serve per scorrere
 let tlCx, tlCy, tlR; //tl = timeline
 let xAnello;
 
+//RICERCA
+let barraRicerca;        //la casella dove si scrive (creata con createInput)
+let risultati = [];      //i libri trovati, da mostrare sotto la barra
+let rigaRisultatoH = 26; //altezza di una riga dei risultati
 
 async function setup() {
   loadStyle();
@@ -153,6 +157,13 @@ async function setup() {
 
   createCanvas(windowWidth, windowHeight);
   textFont(fontFamily);
+  
+  //barra di ricerca: una casella di testo appoggiata sopra la barra disegnata
+  barraRicerca = createInput("");                          //crea la casella, vuota
+  barraRicerca.attribute("placeholder", "Find any book"); //scritta che si vede quando è vuota
+  barraRicerca.class("ricerca");                           //lo stile è in style.css
+  barraRicerca.input(cercaLibri);                          //a ogni lettera scritta parte cercaLibri
+  posizionaRicerca();                                      //la mette sopra la barra disegnata
 
   const params = getURLParams();
 
@@ -200,6 +211,7 @@ function draw() {
   drawIntestazione();
 
   drawSchedaLibro(); //se c'è un libro selezionato, disegna la scheda libro nitidas
+  drawRisultati(); //lista dei risultati della ricerca, per ultima così sta sopra tutto
 
 
   //compare la mano sopra i pulsanti e i libri cliccabili
@@ -216,6 +228,7 @@ function draw() {
 //serve a ridimensionare il canvas quando si ridimensiona la finestra del browser
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
+  posizionaRicerca(); //la casella segue la barra disegnata quando cambia la finestra
 }
 
 function drawIntestazione() {
@@ -250,12 +263,7 @@ function drawIntestazione() {
   fill(sfondo);
   rect(searchX, midY - searchH / 2, searchW, searchH, 8);
 
-  fill(255);
-  textStyle(BOLD);
-  textSize(textAnnotations);
-  textAlign(LEFT, CENTER);
-  text("Find any book", searchX + 12, midY);
-
+ 
   //lente d'ingrandimento
   noFill();
   stroke(lineColor);
@@ -857,6 +865,14 @@ function mouseWheel(event) {
 }
 
 function mousePressed(){
+    //RICERCA: click su un risultato, si apre lo scaffale con la scheda del libro
+  let n = risultatoSottoMouse(); //numero del risultato cliccato (o null)
+  if (n !== null) {
+    let libro = risultati[n];    //il libro cliccato
+    window.location.href = "scaffale.html?reason=" + libro.motivo + "&anno=" + annoFine + "&libro=" + libro.id; //apro lo scaffale nel 2026, con l'id del libro
+    return;                      //mi fermo: il click non deve fare altro
+  }
+  
   //click su un anno della linea del tempo
   if (sopraTimeline()) {
     updateTimeline();
@@ -867,7 +883,7 @@ function mousePressed(){
   let voceCliccata = voceMenuSottoMouse();
   if (voceCliccata !== null) {
     if (voceCliccata === "HOME") {
-      window.location.href = "index.html";
+      window.location.href = "libreria.html";
     } else if (voceCliccata === "TEAM") {
       window.location.href = "team.html";
     } else if (voceCliccata === "METHODOLOGY") {
@@ -917,6 +933,115 @@ function mousePressed(){
 
 function sopraBottone(b) {
   return mouseX >= b.x && mouseX <= b.x + b.w && mouseY >= b.y && mouseY <= b.y + b.h;
+}
+
+// RICERCA
+
+//mette la casella di testo esattamente sopra la barra disegnata in drawIntestazione
+function posizionaRicerca() {
+  let midY = margin + 10;
+  let searchH = 28;
+  barraRicerca.position(width * 0.34, midY - searchH / 2);
+  barraRicerca.size(width * 0.33 - 30, searchH); //30 px in meno per lasciare libera la lente
+}
+
+//rende un testo facile da confrontare: minuscolo, senza punteggiatura e senza spazi ai lati
+function pulisci(testo) {
+  testo = testo.toLowerCase();
+  testo = testo.replaceAll("'", "");
+  testo = testo.replaceAll("’", ""); //apostrofo "curvo"
+  testo = testo.replaceAll(":", "");
+  testo = testo.replaceAll(",", "");
+  testo = testo.replaceAll(".", "");
+  testo = testo.replaceAll("!", "");
+  testo = testo.replaceAll("?", "");
+  return testo.trim();
+}
+
+//cerca il testo scritto nei titoli di tutti i libri, dal 2000 al 2026
+function cercaLibri() {
+  risultati = [];
+  let testo = pulisci(barraRicerca.value());
+  if (testo.length < 2) return; //con meno di 2 lettere non cerco
+
+  let trovati = {}; //libri già trovati, per id (così ogni libro compare una volta sola)
+
+  for (let i = 0; i < rows.length; i++) {
+    let r = rows[i];
+    if (r.reasons.length === 0) continue;               //riga senza motivazione: la salto
+    if (!pulisci(r.title).includes(testo)) continue;    //il titolo non contiene il testo: la salto
+
+    //libro nuovo: lo aggiungo ai risultati, per ora nello scaffale "unspecified"
+    if (trovati[r.id] === undefined) {
+      trovati[r.id] = { id: r.id, title: r.title, motivo: "unspecified" };
+      risultati.push(trovati[r.id]);
+    }
+
+    //se trovo una motivazione vera, il libro va in quello scaffale
+    for (let k = 0; k < r.reasons.length; k++) {
+      if (r.reasons[k] !== "unspecified" && trovati[r.id].motivo === "unspecified") {
+        trovati[r.id].motivo = r.reasons[k];
+      }
+    }
+  }
+
+  risultati = risultati.slice(0, 8); //tengo solo i primi 8
+}
+
+//lista dei risultati sotto la barra
+function drawRisultati() {
+  if (risultati.length === 0) return;
+
+  let x = width * 0.34;
+  let w = width * 0.33;
+  let y0 = margin + 10 + 14 + 4; //subito sotto la barra
+  let sotto = risultatoSottoMouse();
+
+  push();
+  noStroke();
+  textSize(textAnnotations);
+  for (let i = 0; i < risultati.length; i++) {
+    let y = y0 + i * rigaRisultatoH;
+
+    //sfondo della riga, più chiaro se il mouse è sopra
+    if (sotto === i) {
+      fill(coloreHover);
+    } else {
+      fill(sfondo);
+    }
+    rect(x, y, w, rigaRisultatoH);
+
+    //titolo a sinistra (accorciato se è troppo lungo)
+    let titolo = risultati[i].title.toUpperCase();
+    if (titolo.length > 35) {
+      titolo = titolo.substring(0, 35) + "...";
+    }
+    fill(255);
+    textStyle(BOLD);
+    textAlign(LEFT, CENTER);
+    text(titolo, x + 12, y + rigaRisultatoH / 2);
+
+    //scaffale in cui si trova, a destra
+    fill(255, 120);
+    textStyle(NORMAL);
+    textAlign(RIGHT, CENTER);
+    text(reasoncategories[risultati[i].motivo], x + w - 12, y + rigaRisultatoH / 2);
+  }
+  pop();
+}
+
+//restituisce il numero del risultato sotto il mouse, oppure null
+function risultatoSottoMouse() {
+  let x = width * 0.34;
+  let w = width * 0.33;
+  let y0 = margin + 10 + 14 + 4;
+  for (let i = 0; i < risultati.length; i++) {
+    let y = y0 + i * rigaRisultatoH;
+    if (mouseX > x && mouseX < x + w && mouseY > y && mouseY < y + rigaRisultatoH) {
+      return i;
+    }
+  }
+  return null;
 }
 
 // Legge da style.css  

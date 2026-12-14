@@ -641,7 +641,7 @@ function mousePressed() {
   let voceCliccata = voceMenuSottoMouse();
   if (voceCliccata !== null) {
     if (voceCliccata === "HOME") {
-      window.location.href = "index.html";
+      window.location.href = "libreria.html";
     } else if (voceCliccata === "TEAM") {
       window.location.href = "team.html";
     } else if (voceCliccata === "METHODOLOGY") {
