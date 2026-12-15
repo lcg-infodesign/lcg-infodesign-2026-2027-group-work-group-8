@@ -2,7 +2,7 @@
 let header = "#1b1a14";
 let sfondo = "#1b1a14";
 let coloreHover = "#212120";
-let lineColor = "#373635";
+let lineColor = "#5d5b56";
 let crema = "#fdf6e3";
 
 // elementi stile messi in style.css che vengono poi letti da loadStyle

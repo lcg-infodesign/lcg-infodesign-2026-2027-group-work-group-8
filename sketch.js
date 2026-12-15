@@ -47,7 +47,7 @@ let fontFamily;
 let header = "#1b1a14";
 let sfondo = "#1b1a14";
 let coloreHover = "#212120";
-let lineColor = "#373635";
+let lineColor = "#5d5b56";
 
 //dimensioni testi
 let textHeader = 22;
@@ -457,7 +457,7 @@ function drawLibreriaMotivazioni() {
     for (let g = 0; g < libriScaffale; g++) {
       //libro
       noStroke();
-      fill(255);
+      fill("#ccb9d2");
       rect(shelfX + 5 + g * (bookWidth + bookGap), bookY, bookWidth, bookHeight, 2); //Quanti libri disegnare. Un glifo vale 50 quindi conta il numero di libri diviso 50 e arrotondato per eccesso. Se ci sono 0 libri, ceil(0) = 0 quindi non disegna nulla. Se ci sono 1-50 libri, ceil(1/50) = 1 quindi disegna un libro
       //etichette
       fill(sfondo);

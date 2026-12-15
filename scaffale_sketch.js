@@ -30,7 +30,7 @@ let stateKeys = [
 let header = "#1b1a14";
 let sfondo = "#1b1a14";
 let coloreHover = "#212120";
-let lineColor = "#373635";
+let lineColor = "#5d5b56";
 
 //contesti di censura
 let colSchool = "#a4b2be"; //scuola
@@ -425,22 +425,19 @@ function buildLibri() {
     }
     libro.chiave = libro.lettera + "|" + libro.title.toLowerCase(); //serve a ordinare creando una chiave univoca per libro
 
-    //colore: in base ai contesti in cui è stato censurato
-    let nTipi = 0;
-    let unico = "";
-    if (libro.tipi["school"] === true) { nTipi = nTipi + 1; unico = "school"; }
-    if (libro.tipi["public_library"] === true) { nTipi = nTipi + 1; unico = "public_library"; }
-    if (libro.tipi["prison"] === true) { nTipi = nTipi + 1; unico = "prison"; }
+    //colori: uno per ogni contesto in cui è stato censurato
+    libro.colori = [];
+    if (libro.tipi["school"] === true) { libro.colori.push(colSchool); }
+    if (libro.tipi["public_library"] === true) { libro.colori.push(colPublic); }
+    if (libro.tipi["prison"] === true) { libro.colori.push(colPrison); }
 
-    libro.colore = lineColor; //nessun contesto noto
-    if (nTipi > 1) {
-      libro.colore = colMultiple;
-    } else if (unico === "school") {
-      libro.colore = colSchool;
-    } else if (unico === "public_library") {
-      libro.colore = colPublic;
-    } else if (unico === "prison") {
-      libro.colore = colPrison;
+    //colore unico (serve alla scheda libro)
+    if (libro.colori.length === 0) {
+      libro.colore = lineColor;      //nessun contesto noto
+    } else if (libro.colori.length === 1) {
+      libro.colore = libro.colori[0]; //un solo contesto
+    } else {
+      libro.colore = colMultiple;     //più contesti
     }
 
     libri.push(libro);
@@ -596,12 +593,19 @@ function drawLibreria() {
     if (libro.riga < primaRiga || libro.riga > ultimaRiga) continue;
     let boardY = top - scrollY + shelfHeight + libro.riga * rowH + rowH - shelfHeight;
     //libro
-    let colore = color(libro.colore);
+    let alfa = 255;
     if (libroEvidenziato !== null && libro !== libroEvidenziato) {
-    colore.setAlpha(50); //ricerca: gli altri libri sono spenti, resta pieno solo quello trovato
+      alfa = 50; //ricerca: gli altri libri sono spenti, resta pieno solo quello trovato
     }
-    fill(colore);
-    rect(libro.x, boardY - libro.h - 2, bookWidth, libro.h, 2);
+    if (libro.colori.length > 1) {
+      //più contesti: sfumatura tra i loro colori
+      rettangoloSfumato(libro.x, boardY - libro.h - 2, bookWidth, libro.h, libro.colori, alfa);
+    } else {
+      let colore = color(libro.colore);
+      colore.setAlpha(alfa);
+      fill(colore);
+      rect(libro.x, boardY - libro.h - 2, bookWidth, libro.h, 2);
+    }
     //etichette
     fill(sfondo);
     rect(libro.x + 1, boardY + 5 - libro.h, bookWidth - 2, 3);
@@ -621,6 +625,27 @@ function drawLibreria() {
   }
 
   pop();
+}
+
+//disegna un rettangolo con una sfumatura dall'alto verso il basso tra i colori della lista
+//lo disegna a strisce sottili, ognuna di un colore un po' diverso
+function rettangoloSfumato(x, y, w, h, colori, alfa) {
+  //trasformo i colori in colori di p5 una volta sola (non a ogni striscia)
+  let c = [];
+  for (let k = 0; k < colori.length; k++) {
+    c.push(color(colori[k]));
+  }
+
+  let tratti = colori.length - 1;  //con 2 colori c'è 1 passaggio, con 3 colori ce ne sono 2
+  let striscia = 2;                //altezza di ogni striscia in pixel
+  for (let i = 0; i < h; i += striscia) {
+    let t = (i / h) * tratti;           //a che punto della sfumatura siamo (da 0 a tratti)
+    let n = min(floor(t), tratti - 1);  //tra quale colore e il successivo
+    let colStriscia = lerpColor(c[n], c[n + 1], t - n);
+    colStriscia.setAlpha(alfa);
+    fill(colStriscia);
+    rect(x, y + i, w, min(striscia + 1, h - i)); //+1 copre la riga sotto (niente righine vuote), min: non esce dal libro
+  }
 }
 
 function drawTitoloScaffale() {
@@ -681,13 +706,6 @@ function drawLegenda() {
   rect(margin + 22 + 22 + 11 + 1, midY + 14 - 38 + 5, bookWidth-2, 3);
   rect(margin + 22 + 22 + 11, midY -22 + 25, bookWidth, 8);
 
-  fill(colMultiple);
-  rect(margin + 22 + 22 + 22, midY + 14 - 30, bookWidth, legendH/2 -4, 2);
-  fill(header);//etichette
-  rect(margin + 22 + 22 + 22 + 1,  midY + 14 - 30 + 5, bookWidth-2, 3);
-  rect(margin + 22 + 22 + 22, midY -20 + 25, bookWidth, 8);
-
-
   fill(255);
   textStyle(NORMAL);
   textSize(textAnnotations);
@@ -700,19 +718,28 @@ function drawLegenda() {
   stroke(sfondo);
   rect(box2X, y0 + 12, width - box2X - margin, legendH - 24, 14);
 
+  //contesti: ogni nome scritto sopra un blocco del suo colore
+  //"più contesti" non serve: si capisce dalla sfumatura dei libri
   noStroke();
-  fill(255);
-  text("Context of censorship =", box2X + 30, midY);
-  let x = box2X + 22 + textWidth("Context of censorship =") + 26;
-
-  let nomi = ["School", "Public Library", "Prison", "Multiple Context"];
-  let colori = [colSchool, colPublic, colPrison, colMultiple];
+  let nomi = ["School", "Public Library", "Prison"];
+  let colori = [colSchool, colPublic, colPrison];
+  let x = box2X + 22; //dove inizia il primo blocco
   for (let i = 0; i < nomi.length; i++) {
+    let bloccoW = textWidth(nomi[i]) + 24; //il blocco è largo quanto la scritta più 12 px per lato
+
+    //blocco di colore
     fill(colori[i]);
-    rect(x, midY - 7, 14, 14);
-    fill(255);
-    text(nomi[i], x + 24, midY);
-    x = x + 24 + textWidth(nomi[i]) + 30;
+    rect(x, midY - 11, bloccoW, 22, 8);
+
+    //scritta: scura se il colore è chiaro, bianca se il colore è scuro
+    if (brightness(color(colori[i])) > 60) {
+      fill(sfondo);
+    } else {
+      fill(255);
+    }
+    text(nomi[i], x + 12, midY);
+
+    x = x + bloccoW + 12; //il blocco dopo, con 12 px di spazio
   }
 
   //libro = 1 libro
