@@ -15,28 +15,28 @@ html, body {
 }
 
 canvas {
-  position: fixed;
-  top: 0;          
+  position: fixed; /* il canvas rimane fisso */
+  top: 0;          /* il canvas parte dall'angolo in alto a sinistra */
   left: 0;
-  display: block;  
+  display: block;  /* rimuove lo spazio bianco sotto il canvas */
 }
 
 /* barra di ricerca (casella creata con createInput in sketch.js) */
 .ricerca {
-  box-sizing: border-box;   
-  background: transparent;  
-  border: none;             
-  outline: none;            
-  color: white;             
-  font-family: var(--font);
+  box-sizing: border-box;   /* la larghezza comprende anche il padding */
+  background: transparent;  /* niente sfondo: si vede la barra disegnata nel canvas */
+  border: none;             /* niente bordo */
+  outline: none;            /* niente bordo blu quando si clicca */
+  color: white;             /* testo bianco */
+  font-family: var(--font); /* stesso font del sito */
   font-size: 12px;
-  font-weight: 700;         
-  padding: 0 12px;          
-  z-index: 10;              
+  font-weight: 700;         /* grassetto */
+  padding: 0 12px;          /* 12 px di spazio a sinistra, come lo "SEARCH" di prima */
+  z-index: 10;              /* sta sopra il canvas */
 }
 
 .ricerca::placeholder {
-  color: white;          
-  opacity: 1;              
+  color: white;             /* "SEARCH A TITLE" bianco */
+  opacity: 1;               /* pieno, non sbiadito */
 }
 

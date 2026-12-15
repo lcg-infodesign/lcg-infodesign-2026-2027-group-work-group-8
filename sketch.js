@@ -44,15 +44,10 @@ let margin, bookGap, shelfHeight;
 let fontFamily;
 
 // COLORI SITO
-let header = "#2d2c2a";
+let header = "#1b1a14";
 let sfondo = "#1b1a14";
-<<<<<<< HEAD
 let coloreHover = "#212120";
 let lineColor = "#5d5b56";
-=======
-let coloreHover = "#353025";
-let lineColor = "#1c1b1a";
->>>>>>> c8c163a1691b2987b4d64d46b16fab56b74c93c8
 
 //dimensioni testi
 let textHeader = 22;
@@ -71,7 +66,6 @@ let shelves = [];               //gli scaffali da disegnare {key, label, count}
 const VISIBLE_SHELVES = 10;     //altezza di uno scaffale è sempre altezza libreria / 10
 let labelZone = null;           //spazio a destra per i nomi
 let menuButtons = [];           // [{ label, x, y, w, h }]
-let backButton = { x: 0, y: 0, w: 0, h: 0 };
 
 //LINEA DEL TEMPO 
 let annoInizio = 2000;
@@ -183,7 +177,7 @@ function draw() {
   drawRisultati(); //lista dei risultati della ricerca, per ultima così sta sopra gli scaffali
 
   //compare la mano quando puoi cliccare (scaffale, menu o risultato della ricerca)
-  if (hoveredId !== null || voceMenuSottoMouse() !== null || risultatoSottoMouse() !== null || sopraBottone(backButton)) {
+  if (hoveredId !== null || voceMenuSottoMouse() !== null || risultatoSottoMouse() !== null) {
     cursor(HAND);
   } else {
     cursor(ARROW);
@@ -226,6 +220,7 @@ function drawIntestazione() {
   let searchW = width * 0.33;
   let searchH = 28;
   fill(sfondo);
+  stroke(lineColor);
   rect(searchX, midY - searchH / 2, searchW, searchH, 8);
 
 
@@ -309,25 +304,13 @@ function drawIntestazione() {
   line(0, headerHeight/2+5, width, headerHeight/2+5);
   line(0, headerHeight, width, headerHeight);
 
-  //torna indietro
-  noFill();
-  rect(margin, midY+36, 28, 24, 8);
-  fill(255);
-  noStroke();
-  triangle (margin+9, midY+48, margin+17, midY+44, margin+17, midY+52);
-
-  backButton = { x: margin, y: midY + 36, w: 28, h: 24 };
-
-  hoverIndietro = mouseX > margin && mouseX < margin+28 &&
-    mouseY > midY+36 && mouseY < midY+36+24;
-
   //descrizione a sinistra
   noStroke();
   fill(255);
   textStyle(NORMAL);
   textSize(textAnnotations);
   textAlign(LEFT, CENTER);
-  text("Click on an individual shelf to see the actual numbers.", margin+48, midY+48);
+  text("Click on an individual shelf to see the actual numbers.", margin, midY+48);
 
   textStyle(BOLD);
   textSize(textAnnotations);
@@ -629,10 +612,6 @@ function scrollTimeline(delta) {
   }
 }
 
-function sopraBottone(b) {
-  return mouseX >= b.x && mouseX <= b.x + b.w && mouseY >= b.y && mouseY <= b.y + b.h;
-}
-
 // MENU 
 function voceMenuSottoMouse() {
   for (let i = 0; i < menuButtons.length; i++) {
@@ -669,12 +648,6 @@ function mousePressed() {
     } else if (voceCliccata === "METHODOLOGY") {
       window.location.href = "metodologia.html";
     }
-    return;
-  }
-
-  //pulsante indietro
-  if (sopraBottone(backButton)) {
-    window.location.href = "index.html";
     return;
   }
 
