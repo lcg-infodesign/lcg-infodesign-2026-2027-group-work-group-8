@@ -44,10 +44,10 @@ let margin, bookGap, shelfHeight;
 let fontFamily;
 
 // COLORI SITO
-let header = "#1b1a14";
+let header = "#2d2c2a";
 let sfondo = "#1b1a14";
-let coloreHover = "#212120";
-let lineColor = "#373635";
+let coloreHover = "#353025";
+let lineColor = "#1c1b1a";
 
 //dimensioni testi
 let textHeader = 22;
@@ -220,7 +220,6 @@ function drawIntestazione() {
   let searchW = width * 0.33;
   let searchH = 28;
   fill(sfondo);
-  stroke(lineColor);
   rect(searchX, midY - searchH / 2, searchW, searchH, 8);
 
 
