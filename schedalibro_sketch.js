@@ -236,6 +236,25 @@ function drawSchedaLibro() {
 
   let spazioScritte = autoreY + interlinea + 5 - boxY;
 
+  //ETICHETTA ANNO
+  textSize(textAnnotations-2);
+  let textAnno = textWidth("UNTIL" + annoSelezionato) + 30;
+
+  push();
+  stroke("#FAF9F6");
+  strokeWeight(1);
+  fill(libroSelezionato.colore);
+  rect(boxX + boxW - bordo - 30, boxY + bordo/3, pagW/18, textAnno);
+
+  translate(boxX + boxW - bordo - 30 + (boxY + bordo/3)/2, boxY + bordo/3 + textAnno/2);
+  rotate(HALF_PI);
+  textAlign(CENTER);
+  //titolo
+  noStroke();
+  fill(255);
+  textStyle(NORMAL);
+  text("UNTIL " + annoSelezionato, 0, pagW/4);
+  pop();
 
   // GRAFICO 1
   let spazioG1 = (pagH - spazioScritte)/2;
@@ -475,8 +494,8 @@ function drawSchedaLibro() {
     rect(trackX, cursoreY, trackW, cursoreH, 2);
   }
   
-
   pop();
+
 
   //dorsi dei libri
   disegnaDorsi();
