@@ -264,7 +264,7 @@ function drawIntestazione() {
   let searchW = width * 0.33;
   let searchH = 28;
   fill(sfondo);
-  stroke(255);
+  stroke(lineColor);
   rect(searchX, midY - searchH / 2, searchW, searchH, 8);
 
  
