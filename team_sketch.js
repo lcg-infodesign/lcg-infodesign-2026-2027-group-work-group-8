@@ -40,7 +40,7 @@ let membri = [
     testoColore: crema,
     tabPos: 0.30,
     offsetX: -18,
-    fotoFile: "assets/facce-03.png",
+    fotoFile: "assets/faccia-03.png",
     foto: null,
     openOffset: 0
   },
@@ -52,7 +52,7 @@ let membri = [
     testoColore: crema,
     tabPos: 0.72,
     offsetX: 20,
-    fotoFile: "assets/facce-04.png",
+    fotoFile: "assets/faccia-04.png",
     foto: null,
     openOffset: 0
   },
@@ -64,7 +64,7 @@ let membri = [
     testoColore: crema,
     tabPos: 0.62,
     offsetX: -10,
-    fotoFile: "assets/facce-06.png",
+    fotoFile: "assets/faccia-06.png",
     foto: null,
     openOffset: 0
   },
@@ -76,7 +76,7 @@ let membri = [
     testoColore: crema,
     tabPos: 0.52,
     offsetX: 16,
-    fotoFile: "assets/facce-02.png",
+    fotoFile: "assets/faccia-02.png",
     foto: null,
     openOffset: 0
   },
@@ -88,7 +88,7 @@ let membri = [
     testoColore: crema,
     tabPos: 0.22,
     offsetX: -24,
-    fotoFile: "assets/facce-05.png",
+    fotoFile: "assets/faccia-05.png",
     foto: null,
     openOffset: 0
   },
@@ -100,7 +100,7 @@ let membri = [
     testoColore: crema,
     tabPos: 0.12,
     offsetX: 12,
-    fotoFile: "assets/facce-01.png",
+    fotoFile: "assets/faccia-01.png",
     foto: null,
     openOffset: 0
   }
@@ -164,6 +164,7 @@ function drawIntestazione() {
   pop();
 
   textStyle(NORMAL);
+  textAlign(LEFT, BOTTOM);
   textSize(textBody);
   text("USA banned index archive", margin + titleW + 14, midY + 8);
 
