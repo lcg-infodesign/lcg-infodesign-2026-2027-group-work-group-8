@@ -44,6 +44,7 @@ let margin, bookGap, shelfHeight;
 let fontFamily;
 
 // COLORI SITO
+let header = "#2d2c2a";
 let sfondo = "#1b1a14";
 <<<<<<< HEAD
 let coloreHover = "#212120";
