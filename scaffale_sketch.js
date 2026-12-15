@@ -35,7 +35,7 @@ let lineColor = "#373635";
 //contesti di censura
 let colSchool = "#a4b2be"; //scuola
 let colPublic = "#681916"; //biblioteca pubblica
-let colPrison = "#cbc3a9"; //prigione //#454668
+let colPrison = "#823b59"; //prigione //#454668
 let colMultiple = "#734b3c"; //più contesti insieme
 
 // elementi stile messi in style.css che vengono poi letti da loadStyle
