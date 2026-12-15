@@ -156,7 +156,7 @@ async function setup() {
   textFont(fontFamily);
   
   //barra di ricerca 
-  barraRicerca = createInput("");                          //crea la casella, vuota
+  barraRicerca = createInput("");                          //crea la casella vuota
   barraRicerca.attribute("placeholder", " Find any book"); //scritta che si vede quando è vuota
   barraRicerca.class("ricerca");                           //lo stile è in style.css
   barraRicerca.input(cercaLibri);                          //a ogni lettera scritta parte cercaLibri
@@ -673,8 +673,8 @@ function mouseWheel(event) {
   return false; //la pagina non scorre se muovo la rotella del tempo
 }
 
-// RICERCA
 
+// RICERCA
 //mette la casella di testo esattamente sopra la barra disegnata in drawIntestazione
 function posizionaRicerca() {
   let midY = margin + 10;
