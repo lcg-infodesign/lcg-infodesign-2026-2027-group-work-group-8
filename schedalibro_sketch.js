@@ -374,15 +374,30 @@ function drawSchedaLibro() {
   let elencoW = (pagW - 2 * 40) - 50;
   let elencoH = spazioHistory - 80;
 
-  let rigaH = 10;
-  let gapY = 15;
-  let totAltezzaLista = voci.length * (rigaH + gapY);
-  let maxScrollHistory = max(0, totAltezzaLista - elencoH);
+  let maxTestoW = max(10, elencoW - 24); //larghezza massima del testo di una voce
+  let lineaH = 12; //distanza tra una riga di testo e la successiva
+  let spazioTraVoci = 4; //vuoto tra una voce e l'altra (aumentalo per più aria)
 
-  let passoBase = 26;
-  let maxTestoW = max(10, elencoW - 24);
-  let extraY = 0;
+  //misuro quante righe occupa ogni voce
+  textSize(textAnnotations-2);
+  textStyle(NORMAL);
+  let layoutVoci = [];
+  let totAltezzaLista = 0;
+  for (let i = 0; i < voci.length; i++) {
+    let voce = voci[i];
+    let righe1 = numeroRigheDiTesto("- (date: " + (voce.date || "—") + ") " + (voce.status || "—"), maxTestoW);
+    let righe2 = numeroRigheDiTesto(voce.jurisdiction || "—", maxTestoW);
+    let altezzaVoce = (righe1.length + righe2.length) * lineaH;
 
+    layoutVoci.push({ righe1: righe1, righe2: righe2, y: totAltezzaLista, h: altezzaVoce });
+    totAltezzaLista = totAltezzaLista + altezzaVoce + spazioTraVoci;
+  }
+  if (voci.length > 0) {
+    totAltezzaLista = totAltezzaLista - spazioTraVoci; //niente vuoto dopo l'ultima voce
+  }
+
+  //limite di scorrimento
+  let maxScrollHistory = max(0, totAltezzaLista - elencoH + 8);
   historyScrollY = constrain(historyScrollY, 0, maxScrollHistory);
   historyBox = {
     x: elencoX,
@@ -392,36 +407,24 @@ function drawSchedaLibro() {
     maxScroll: maxScrollHistory
   };
 
+  //voci visibili
   noStroke();
   fill(sfondo);
-  textSize(textAnnotations - 2);
   textAlign(LEFT, TOP);
-
   for (let i = 0; i < voci.length; i++) {
-    let voce = voci[i];
-    let yVoce = elencoY + i * passoBase + extraY - historyScrollY;
+    let l = layoutVoci[i];
+    let yVoce = elencoY + l.y - historyScrollY;
+    if (yVoce + l.h < elencoY - 20 || yVoce > elencoY + elencoH + 20) continue; //fuori vista
 
-    let righe1 = numeroRigheDiTesto("- (date: " + (voce.date || "—") + ") " + (voce.status || "—"), maxTestoW);
-    let righe2 = numeroRigheDiTesto((voce.jurisdiction || "—"), maxTestoW);
-
-    let aCapo = 0;
-    if (righe1.length > 1) {
-      aCapo += (righe1.length - 1) * 11;
+    //prima riga: data e status
+    for (let k = 0; k < l.righe1.length; k++) {
+      text(l.righe1[k], elencoX + 7, yVoce + k * lineaH);
     }
-    if (righe2.length > 1) {
-      aCapo += (righe2.length - 1) * 11;
-    }
-
-    if (yVoce + passoBase + aCapo >= elencoY - 20 && yVoce <= elencoY + elencoH + 20) {
-      text(righe1.join(" "), elencoX + 7, yVoce, maxTestoW);
-      text(righe2.join(" "), elencoX + 20, yVoce + 12 + (righe1.length > 1 ? (righe1.length - 1) * 11 : 0), maxTestoW);
-    }
-
-    if (aCapo > 0) {
-      extraY += aCapo + 4; //lascia più spazio quando il testo va a capo
+    //distretto, rientrato, sotto
+    for (let k = 0; k < l.righe2.length; k++) {
+      text(l.righe2[k], elencoX + 20, yVoce + (l.righe1.length + k) * lineaH);
     }
   }
-
 
   //maschera sopra elenco
   noStroke();
