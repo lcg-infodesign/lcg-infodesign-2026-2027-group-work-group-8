@@ -1,8 +1,8 @@
-// colori sito
-let header = "#2d2c2a";
-let sfondo = "#191b14";
-let coloreHover = "#23251c";
-let lineColor = "#2d2c2a";
+// COLORI SITO
+let header = "#1b1a14";
+let sfondo = "#1b1a14";
+let coloreHover = "#212120";
+let lineColor = "#373635";
 let crema = "#fdf6e3";
 
 // colori delle 6 buste

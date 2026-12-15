@@ -44,10 +44,10 @@ let margin, bookGap, shelfHeight;
 let fontFamily;
 
 // COLORI SITO
-let header = "#2d2c2a";
+let header = "#1b1a14";
 let sfondo = "#1b1a14";
-let coloreHover = "#353025";
-let lineColor = "#2d2c2a";
+let coloreHover = "#212120";
+let lineColor = "#373635";
 
 //dimensioni testi
 let textHeader = 22;
