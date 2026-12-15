@@ -763,7 +763,7 @@ function drawLegenda() {
   pop();
   //libro
   noStroke();
-  fill(255);
+  fill("#823b59");
   rect(width-timeline + margin, midY + 14 - 32, bookWidth, legendH/2 +4, 2);
   //etichette
   fill(header);
