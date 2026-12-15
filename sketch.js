@@ -157,7 +157,7 @@ async function setup() {
   textFont(fontFamily);
   
   //barra di ricerca 
-  barraRicerca = createInput("");                          //crea la casella, vuota
+  barraRicerca = createInput("");                          //crea la casella vuota
   barraRicerca.attribute("placeholder", " Find any book"); //scritta che si vede quando è vuota
   barraRicerca.class("ricerca");                           //lo stile è in style.css
   barraRicerca.input(cercaLibri);                          //a ogni lettera scritta parte cercaLibri
@@ -467,7 +467,7 @@ function drawLibreriaMotivazioni() {
     let libriScaffale = ceil((counts[key] || 0) / GLIFO_VALE);
 
     // libri
-    fill(255);
+    fill("#ccb9d2");
     for (let g = 0; g < libriScaffale; g++) {
       //libro
       noStroke();
@@ -492,7 +492,7 @@ function drawLibreriaMotivazioni() {
   rect(width - timeline, headerHeight + margin + 2, timeline - margin, shelfStep);
   //libro
   noStroke();
-  fill(255);
+  fill("#ccb9d2");
   rect(width - timeline + margin, primoBookY, bookWidth, bookHeight, 2);
   //etichette
   fill(sfondo);
@@ -693,12 +693,15 @@ function mouseWheel(event) {
   return false; //la pagina non scorre se muovo la rotella del tempo
 }
 
+
 function sopraBottone(b) {
   return mouseX >= b.x && mouseX <= b.x + b.w && mouseY >= b.y && mouseY <= b.y + b.h;
 }
 
 // RICERCA
+main
 
+// RICERCA
 //mette la casella di testo esattamente sopra la barra disegnata in drawIntestazione
 function posizionaRicerca() {
   let midY = margin + 10;
