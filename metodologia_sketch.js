@@ -216,38 +216,22 @@ function drawIntestazione() {
   pop();
 }
 
-// disegna un rettangolo con gli angoli concavi arrotondati
+// disegna il contorno di un riquadro con gli angoli "scavati" verso l'interno (come una cornice)
+// 4 lati dritti fatti con line() + 4 quarti di cerchio fatti con arc(), centrati negli angoli
 function disegnaCornice(x, y, w, h, r) {
-  beginShape();
-  // lato alto
-  vertex(x + r, y);
-  vertex(x + w - r, y);
-  // angolo alto-destra
-  for (let a = PI; a >= HALF_PI; a -= 0.15) {
-    vertex(x + w + cos(a) * r, y + sin(a) * r);
-  }
-  // lato destro
-  vertex(x + w, y + r);
-  vertex(x + w, y + h - r);
-  // angolo basso-destra
-  for (let a = -HALF_PI; a >= -PI; a -= 0.15) {
-    vertex(x + w + cos(a) * r, y + h + sin(a) * r);
-  }
-  // lato basso
-  vertex(x + w - r, y + h);
-  vertex(x + r, y + h);
-  // angolo basso-sinistra
-  for (let a = 0; a >= -HALF_PI; a -= 0.15) {
-    vertex(x + cos(a) * r, y + h + sin(a) * r);
-  }
-  // lato sinistro
-  vertex(x, y + h - r);
-  vertex(x, y + r);
-  // angolo alto-sinistra
-  for (let a = HALF_PI; a >= 0; a -= 0.15) {
-    vertex(x + cos(a) * r, y + sin(a) * r);
-  }
-  endShape(CLOSE);
+  noFill(); //solo il contorno (colore e spessore si impostano prima di chiamare la funzione)
+
+  //lati: si fermano a r pixel dagli angoli, dove comincia l'arco
+  line(x + r, y, x + w - r, y);           //alto
+  line(x + r, y + h, x + w - r, y + h);   //basso
+  line(x, y + r, x, y + h - r);           //sinistra
+  line(x + w, y + r, x + w, y + h - r);   //destra
+
+  //angoli: quarti di cerchio con il centro proprio nell'angolo del riquadro
+  arc(x, y, r * 2, r * 2, 0, HALF_PI);                   //alto-sinistra
+  arc(x + w, y, r * 2, r * 2, HALF_PI, PI);              //alto-destra
+  arc(x + w, y + h, r * 2, r * 2, PI, PI + HALF_PI);     //basso-destra
+  arc(x, y + h, r * 2, r * 2, PI + HALF_PI, TWO_PI);     //basso-sinistra
 }
 
 function drawContenuto() {
@@ -318,8 +302,12 @@ function drawContenuto() {
   for (let i = 0; i < sezioni.length; i++) {
     let c = boxList[i];
 
-    // cornice esterna
+    // sfondo del riquadro (copre il nastro che passa dietro)
+    noStroke();
     fill(header);
+    rect(c.x, c.y, c.w, c.h);
+
+    // cornice esterna
     stroke(crema);
     strokeWeight(1.5);
     disegnaCornice(c.x, c.y, c.w, c.h, 18);
