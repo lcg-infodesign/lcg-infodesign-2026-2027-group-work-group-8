@@ -33,9 +33,9 @@ let coloreHover = "#212120";
 let lineColor = "#5d5b56";
 
 //contesti di censura
-let colSchool = "#a4b2be"; //scuola
-let colPublic = "#681916"; //biblioteca pubblica
-let colPrison = "#823b59"; //prigione //#454668
+let colSchool = "#90a6ba"; //scuola
+let colPublic = "#d58c1e"; //biblioteca pubblica
+let colPrison = "#a2416a"; //prigione //#454668
 let colMultiple = "#734b3c"; //più contesti insieme
 
 // elementi stile messi in style.css che vengono poi letti da loadStyle
