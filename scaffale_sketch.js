@@ -27,10 +27,10 @@ let stateKeys = [
 ];
 
 // COLORI SITO
-let header = "#2d2c2a";
-let sfondo = "#191b14";
-let coloreHover = "#23251c";
-let lineColor = "#2d2c2a";
+let header = "#1b1a14";
+let sfondo = "#1b1a14";
+let coloreHover = "#212120";
+let lineColor = "#373635";
 
 //contesti di censura
 let colSchool = "#a4b2be"; //scuola
@@ -657,6 +657,7 @@ function drawLegenda() {
 
   //riquadro 1: altezza del glifo
   noFill();
+  stroke(sfondo);
   let box1W = 330;
   rect(margin, y0 + 12, box1W, legendH - 24, 14);
 
@@ -696,7 +697,7 @@ function drawLegenda() {
   //riquadro 2: colore uguale al contesto di censura
   let box2X = margin + box1W + 20;
   noFill();
-  stroke(lineColor);
+  stroke(sfondo);
   rect(box2X, y0 + 12, width - box2X - margin, legendH - 24, 14);
 
   noStroke();

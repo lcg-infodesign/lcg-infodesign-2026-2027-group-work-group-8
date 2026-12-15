@@ -1,8 +1,8 @@
-// ---COLORI SITO---
-let header = "#2d2c2a";
-let sfondo = "#1b1714";
-let coloreHover = "#23251c";
-let lineColor = "#2d2c2a";
+// COLORI SITO
+let header = "#1b1a14";
+let sfondo = "#1b1a14";
+let coloreHover = "#212120";
+let lineColor = "#373635";
 let crema = "#fdf6e3";
 
 // elementi stile messi in style.css che vengono poi letti da loadStyle
