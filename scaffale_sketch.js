@@ -43,7 +43,7 @@ let margin, bookGap, shelfHeight;
 let fontFamily;
 
 //dimensioni testi
-let textHeader = 24;
+let textHeader = 22;
 let textBody = 14;
 let textAnnotations = 12;
 
