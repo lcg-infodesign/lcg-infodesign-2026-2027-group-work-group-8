@@ -44,6 +44,7 @@ let fontFamily;
 
 //dimensioni testi
 let textHeader = 24;
+let textHeader = 22;
 let textBody = 14;
 let textAnnotations = 12;
 
@@ -587,6 +588,11 @@ function drawLibreria() {
   }
 
   //libri
+  let libroHover = null;
+  if (libroSelezionato === null && mouseY > shelfTopY()) {
+    libroHover = trovaLibroSottoMouse();
+  }
+
   noStroke();
   for (let i = 0; i < libri.length; i++) {
     let libro = libri[i];
@@ -606,6 +612,15 @@ function drawLibreria() {
       fill(colore);
       rect(libro.x, boardY - libro.h - 2, bookWidth, libro.h, 2);
     }
+<<<<<<< HEAD
+=======
+    if(libro === libroHover) {
+     colore.setAlpha(90);
+    }
+
+    fill(colore);
+    rect(libro.x, boardY - libro.h - 2, bookWidth, libro.h, 2);
+>>>>>>> c8c163a1691b2987b4d64d46b16fab56b74c93c8
     //etichette
     fill(sfondo);
     rect(libro.x + 1, boardY + 5 - libro.h, bookWidth - 2, 3);

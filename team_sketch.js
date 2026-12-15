@@ -128,6 +128,7 @@ async function setup() {
 function draw() {
   background(sfondo);
   noStroke();
+  textAlign(LEFT, BOTTOM);
 
   drawBuste();
   drawIntestazione();
