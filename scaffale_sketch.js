@@ -590,6 +590,11 @@ function drawLibreria() {
   }
 
   //libri
+  let libroHover = null;
+  if (libroSelezionato === null && mouseY > shelfTopY()) {
+    libroHover = trovaLibroSottoMouse();
+  }
+
   noStroke();
   for (let i = 0; i < libri.length; i++) {
     let libro = libri[i];
@@ -600,6 +605,10 @@ function drawLibreria() {
     if (libroEvidenziato !== null && libro !== libroEvidenziato) {
     colore.setAlpha(50); //ricerca: gli altri libri sono spenti, resta pieno solo quello trovato
     }
+    if(libro === libroHover) {
+     colore.setAlpha(90);
+    }
+
     fill(colore);
     rect(libro.x, boardY - libro.h - 2, bookWidth, libro.h, 2);
     //etichette
