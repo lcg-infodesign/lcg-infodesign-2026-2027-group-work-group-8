@@ -264,6 +264,7 @@ function drawIntestazione() {
   let searchW = width * 0.33;
   let searchH = 28;
   fill(sfondo);
+  stroke(lineColor);
   rect(searchX, midY - searchH / 2, searchW, searchH, 8);
 
  
@@ -335,8 +336,14 @@ function drawIntestazione() {
   text("BOOK LEGEND", width-margin-20, midY+48);
 
   //freccina legenda
-  fill(255);
-  triangle (width-margin, midY+51, width-margin-10, midY+51, width-margin-5, midY+43);
+  if(legendaAperta === true){
+    fill(255);
+    triangle (width-margin, midY+51, width-margin-10, midY+51, width-margin-5, midY+43);
+  } else {
+    fill(255);
+    triangle (width-margin, midY+43, width-margin-10, midY+43, width-margin-5, midY+51);
+  }
+  
 
   //area cliccabile
   let testoGuidaW = textWidth("BOOK LEGEND");
@@ -866,7 +873,20 @@ function voceMenuSottoMouse() {
 }
 
 function mouseWheel(event) {
-  if (libroSelezionato !== null) return false; //con la scheda aperta la libreria non scorre
+  //se la scheda libro è aperta, scrolla la history
+  if (libroSelezionato !== null) {
+    if (
+      historyBox &&
+      historyBox.maxScroll > 0 &&
+      mouseX >= historyBox.x &&
+      mouseX <= historyBox.x + historyBox.w &&
+      mouseY >= historyBox.y &&
+      mouseY <= historyBox.y + historyBox.h
+    ) {
+      historyScrollY = constrain(historyScrollY + event.delta, 0, historyBox.maxScroll);
+    }
+    return false;
+  }
 
   //nella colonna della linea del tempo la rotellina cambia anno
   if (mouseX > width - timeline) {
