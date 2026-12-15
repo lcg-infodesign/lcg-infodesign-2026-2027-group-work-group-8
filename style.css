@@ -1,33 +1,42 @@
 :root {
-  /* colori */
-  --green1: #04281F;
-  --green2: #0A3527;
-  --greenHover: #0c4535;
-  --lineColor: #5f8a7a;
-  
   /* testo */
-  --font: "Roboto Mono","Courier New", monospace,Arial, sans-serif;
-  --testo-dimensione: 12px;
+  --font: "Roboto Mono", "Courier New", monospace, Arial, sans-serif;
 
   /* libri e scaffali (in pixel) */
-  --libro-larghezza: 7px;
-  --libro-spazio: 2px;
-  --libro-altezza: 48px;
-  --tavola-spessore: 3px;
-  --scaffale-spazio: 22px;
+  --libro-spazio: 2.5px;
+  --tavola-spessore: 5px;
   --margine: 20px;
-  --etichetta-larghezza: 190px;
 }
 
 html, body {
   margin: 0;
   height: 100%;
-  background: var(--sfondo);
+  overflow: hidden;
 }
 
 canvas {
-  position: fixed;
-  top: 0;
+  position: fixed; /* il canvas rimane fisso */
+  top: 0;          /* il canvas parte dall'angolo in alto a sinistra */
   left: 0;
-  display: block;
+  display: block;  /* rimuove lo spazio bianco sotto il canvas */
 }
+
+/* barra di ricerca (casella creata con createInput in sketch.js) */
+.ricerca {
+  box-sizing: border-box;   /* la larghezza comprende anche il padding */
+  background: transparent;  /* niente sfondo: si vede la barra disegnata nel canvas */
+  border: none;             /* niente bordo */
+  outline: none;            /* niente bordo blu quando si clicca */
+  color: white;             /* testo bianco */
+  font-family: var(--font); /* stesso font del sito */
+  font-size: 12px;
+  font-weight: 700;         /* grassetto */
+  padding: 0 12px;          /* 12 px di spazio a sinistra, come lo "SEARCH" di prima */
+  z-index: 10;              /* sta sopra il canvas */
+}
+
+.ricerca::placeholder {
+  color: white;             /* "SEARCH A TITLE" bianco */
+  opacity: 1;               /* pieno, non sbiadito */
+}
+
