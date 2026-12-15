@@ -164,6 +164,7 @@ function drawIntestazione() {
   pop();
 
   textStyle(NORMAL);
+  textAlign(LEFT, BOTTOM);
   textSize(textBody);
   text("USA banned index archive", margin + titleW + 14, midY + 8);
 

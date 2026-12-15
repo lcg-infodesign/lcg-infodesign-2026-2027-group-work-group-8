@@ -66,6 +66,7 @@ let shelves = [];               //gli scaffali da disegnare {key, label, count}
 const VISIBLE_SHELVES = 10;     //altezza di uno scaffale è sempre altezza libreria / 10
 let labelZone = null;           //spazio a destra per i nomi
 let menuButtons = [];           // [{ label, x, y, w, h }]
+let backButton = { x: 0, y: 0, w: 0, h: 0 };
 
 //LINEA DEL TEMPO 
 let annoInizio = 2000;
@@ -156,7 +157,7 @@ async function setup() {
   textFont(fontFamily);
   
   //barra di ricerca 
-  barraRicerca = createInput("");                          //crea la casella, vuota
+  barraRicerca = createInput("");                          //crea la casella vuota
   barraRicerca.attribute("placeholder", " Find any book"); //scritta che si vede quando è vuota
   barraRicerca.class("ricerca");                           //lo stile è in style.css
   barraRicerca.input(cercaLibri);                          //a ogni lettera scritta parte cercaLibri
@@ -177,7 +178,7 @@ function draw() {
   drawRisultati(); //lista dei risultati della ricerca, per ultima così sta sopra gli scaffali
 
   //compare la mano quando puoi cliccare (scaffale, menu o risultato della ricerca)
-  if (hoveredId !== null || voceMenuSottoMouse() !== null || risultatoSottoMouse() !== null) {
+  if (hoveredId !== null || voceMenuSottoMouse() !== null || risultatoSottoMouse() !== null || sopraBottone(backButton)) {
     cursor(HAND);
   } else {
     cursor(ARROW);
@@ -304,13 +305,26 @@ function drawIntestazione() {
   line(0, headerHeight/2+5, width, headerHeight/2+5);
   line(0, headerHeight, width, headerHeight);
 
+  //torna indietro
+  noFill();
+  rect(margin, midY+36, 28, 24, 8);
+  fill(255);
+  noStroke();
+  triangle (margin+9, midY+48, margin+17, midY+44, margin+17, midY+52);
+
+  backButton = { x: margin, y: midY + 36, w: 28, h: 24 };
+
+  hoverIndietro = mouseX > margin && mouseX < margin+28 &&
+    mouseY > midY+36 && mouseY < midY+36+24;
+
+
   //descrizione a sinistra
   noStroke();
   fill(255);
   textStyle(NORMAL);
   textSize(textAnnotations);
   textAlign(LEFT, CENTER);
-  text("Click on an individual shelf to see the actual numbers.", margin, midY+48);
+  text("Click on an individual shelf to see the actual numbers.", margin+48, midY+48);
 
   textStyle(BOLD);
   textSize(textAnnotations);
@@ -453,7 +467,7 @@ function drawLibreriaMotivazioni() {
     let libriScaffale = ceil((counts[key] || 0) / GLIFO_VALE);
 
     // libri
-    fill(255);
+    fill("#ccb9d2");
     for (let g = 0; g < libriScaffale; g++) {
       //libro
       noStroke();
@@ -478,7 +492,7 @@ function drawLibreriaMotivazioni() {
   rect(width - timeline, headerHeight + margin + 2, timeline - margin, shelfStep);
   //libro
   noStroke();
-  fill(255);
+  fill("#ccb9d2");
   rect(width - timeline + margin, primoBookY, bookWidth, bookHeight, 2);
   //etichette
   fill(sfondo);
@@ -651,6 +665,12 @@ function mousePressed() {
     return;
   }
 
+  //PULSANTE INDIETRO
+  if (sopraBottone(backButton)) {
+    window.location.href = "index.html";
+    return;
+  }
+
   //se il click avviene fuori dalla libreria, esci
   if (mouseY < headerHeight + margin) return;
 
@@ -673,8 +693,15 @@ function mouseWheel(event) {
   return false; //la pagina non scorre se muovo la rotella del tempo
 }
 
-// RICERCA
 
+function sopraBottone(b) {
+  return mouseX >= b.x && mouseX <= b.x + b.w && mouseY >= b.y && mouseY <= b.y + b.h;
+}
+
+// RICERCA
+main
+
+// RICERCA
 //mette la casella di testo esattamente sopra la barra disegnata in drawIntestazione
 function posizionaRicerca() {
   let midY = margin + 10;
