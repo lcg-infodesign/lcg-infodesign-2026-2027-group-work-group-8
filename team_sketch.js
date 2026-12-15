@@ -6,13 +6,12 @@ let lineColor = "#373635";
 let crema = "#fdf6e3";
 
 // colori delle 6 buste
-let colBusta1 = "#734b3c";
+let colBusta1 = "#681916";
 let colBusta2 = "#a4b2be";
-let colBusta3 = "#681916";
-let colBusta4 = "#cbc3a9";
-let colBusta5 = "#2d2c2a";
-let colBusta6 = "#454c2c";
-
+let colBusta3 = "#6e7c62";
+let colBusta4 = "#823b59";
+let colBusta5 = "#452c4c";
+let colBusta6 = "#cbc3a9";
 
 // elementi stile in style.css (letti da loadstyle)
 let margin = 20;
@@ -31,48 +30,53 @@ let backButton = { x: 0, y: 0, w: 28, h: 24 };
 let hoverIndietro = false;
 let navButtons = [];
 
-// membri team
+// membri team (aggiunto offsetX in pixel per lo sfalsamento orizzontale)
 let membri = [
   {
     descrizione: "MEMBER 01",
-    nome: "Francesca Zonco",
-    ruolo: "Information researcher and coding",
-    colore: colBusta1,
-    testoColore: crema,
-    tabPos: 0.12,
-    fotoFile: "assets/facce-01.png",
-    openOffset: 0
-  },
-  {
-    descrizione: "MEMBER 02",
-    nome: "Margherita Vidal",
-    ruolo: "Visual designer and coding",
-    colore: colBusta2,
-    testoColore: sfondo,
-    tabPos: 0.52,
-    fotoFile: "assets/facce-02.png",
-    foto: null,
-    openOffset: 0
-  },
-  {
-    descrizione: "MEMBER 03",
     nome: "Valentina Beretta",
     ruolo: "Coding",
-    colore: colBusta3,
+    colore: colBusta1,
     testoColore: crema,
     tabPos: 0.30,
+    offsetX: -18,
     fotoFile: "assets/facce-03.png",
     foto: null,
     openOffset: 0
   },
   {
-    descrizione: "MEMBER 04",
+    descrizione: "MEMBER 02",
     nome: "Virginia Degli Antoni",
     ruolo: "Visual designer and coding",
-    colore: colBusta4,
-    testoColore: sfondo,
+    colore: colBusta2,
+    testoColore: crema,
     tabPos: 0.72,
+    offsetX: 20,
     fotoFile: "assets/facce-04.png",
+    foto: null,
+    openOffset: 0
+  },
+  {
+    descrizione: "MEMBER 03",
+    nome: "Sara Mezzaro",
+    ruolo: "Coding",
+    colore: colBusta3,
+    testoColore: crema,
+    tabPos: 0.62,
+    offsetX: -10,
+    fotoFile: "assets/facce-06.png",
+    foto: null,
+    openOffset: 0
+  },
+  {
+    descrizione: "MEMBER 04",
+    nome: "Margherita Vidal",
+    ruolo: "Visual designer and coding",
+    colore: colBusta4,
+    testoColore: crema,
+    tabPos: 0.52,
+    offsetX: 16,
+    fotoFile: "assets/facce-02.png",
     foto: null,
     openOffset: 0
   },
@@ -83,18 +87,20 @@ let membri = [
     colore: colBusta5,
     testoColore: crema,
     tabPos: 0.22,
+    offsetX: -24,
     fotoFile: "assets/facce-05.png",
     foto: null,
     openOffset: 0
   },
   {
     descrizione: "MEMBER 06",
-    nome: "Sara Mezzaro",
-    ruolo: "Coding",
+    nome: "Francesca Zonco",
+    ruolo: "Information researcher and coding",
     colore: colBusta6,
     testoColore: crema,
-    tabPos: 0.62,
-    fotoFile: "assets/facce-06.png",
+    tabPos: 0.12,
+    offsetX: 12,
+    fotoFile: "assets/facce-01.png",
     foto: null,
     openOffset: 0
   }
@@ -102,7 +108,6 @@ let membri = [
 
 let bustaAperta = -1;
 let bustaHover = -1;
-
 
 async function setup() {
   loadStyle();
@@ -142,7 +147,7 @@ function drawIntestazione() {
   let midY = margin + 10;
 
   push();
-  // navbar 
+  // navbar
   noStroke();
   fill(header);
   rect(0, 0, width, headerHeight);
@@ -162,7 +167,6 @@ function drawIntestazione() {
   textSize(textBody);
   text("USA banned index archive", margin + titleW + 14, midY + 8);
 
- 
   // menu dx
   noStroke();
   fill(255);
@@ -213,35 +217,51 @@ function drawIntestazione() {
 
 // disegno buste
 function drawBuste() {
+  // regola qui il margine sinistro e destro delle buste
+  let margineBuste = margin * 3;
+  let baseBustaX = margineBuste;
+  let larghezzaBusta = max(220, width - margineBuste * 2);
+
+  // scala lo sfalsamento su schermi piccoli per non uscire dai bordi
+  let scalaOffset = min(1, width / 1000);
+
   let startY = headerHeight + margin + 28;
   let tabH = 34;
-  let tabW = max(60, min(260, width * 0.22));
+  let tabW = max(60, min(220, larghezzaBusta * 0.22));
   let slant = min(16, tabW * 0.25);
-  let passoBase = (height - startY - margin - tabH) / membri.length;
-  let spazioApertura = min(130, height * 0.16);
+  let spazioTotale = height - startY - margin - tabH; //altezza disponibile per tutte le buste
+  let spazioApertura = spazioTotale * 0.4;           //una busta aperta prende il 40% dello spazio in più
 
-  let posizioniY = [];
-  let accumuloAperto = 0;
-
+  //apertura animata: la busta scelta si apre piano piano, le altre si chiudono
+  let totaleAperto = 0;
   for (let i = 0; i < membri.length; i++) {
     let m = membri[i];
     let targetOpen = (bustaAperta === i) ? spazioApertura : 0;
     m.openOffset = lerp(m.openOffset, targetOpen, 0.15);
+    totaleAperto += m.openOffset;
+  }
 
+  //le buste chiuse si stringono per lasciare spazio a quella aperta, così tutto resta dentro lo schermo
+  let passoBase = (spazioTotale - totaleAperto) / membri.length;
+
+  let posizioniY = [];
+  let accumuloAperto = 0;
+  for (let i = 0; i < membri.length; i++) {
     let y = startY + i * passoBase + accumuloAperto;
     posizioniY.push(y);
-    accumuloAperto += m.openOffset;
+    accumuloAperto += membri[i].openOffset;
   }
 
   bustaHover = -1;
   for (let i = membri.length - 1; i >= 0; i--) {
     let m = membri[i];
     let y = posizioniY[i];
-    let tabX = margin + (width - margin * 2 - tabW) * m.tabPos;
+    let bustaX = baseBustaX + m.offsetX * scalaOffset;
+    let tabX = bustaX + (larghezzaBusta - tabW) * m.tabPos;
     let nextY = (i < membri.length - 1) ? posizioniY[i + 1] : height;
 
     let sopraTab = mouseX >= tabX && mouseX <= tabX + tabW && mouseY >= y - tabH && mouseY <= y;
-    let sopraCorpo = mouseX >= 0 && mouseX <= width && mouseY >= y && mouseY <= nextY;
+    let sopraCorpo = mouseX >= bustaX && mouseX <= bustaX + larghezzaBusta && mouseY >= y && mouseY <= nextY;
 
     if (sopraTab || sopraCorpo) {
       bustaHover = i;
@@ -252,7 +272,8 @@ function drawBuste() {
   for (let i = 0; i < membri.length; i++) {
     let m = membri[i];
     let y = posizioniY[i];
-    let tabX = margin + (width - margin * 2 - tabW) * m.tabPos;
+    let bustaX = baseBustaX + m.offsetX * scalaOffset;
+    let tabX = bustaX + (larghezzaBusta - tabW) * m.tabPos;
 
     let colBase = color(m.colore);
     let colFinale = (bustaHover === i) ? lerpColor(colBase, color(crema), 0.14) : colBase;
@@ -266,8 +287,8 @@ function drawBuste() {
     rect(tabX + slant - 0.5, y - tabH, max(0, tabW - slant * 2 + 1), tabH + 1);
     triangle(tabX + tabW - slant - 0.5, y + 1, tabX + tabW - slant, y - tabH, tabX + tabW + 0.5, y + 1);
 
-    // busta
-    rect(-1, y, width + 2, max(0, height - y + 60));
+    // busta con margine laterale sfalsato
+    rect(bustaX, y, larghezzaBusta, max(0, height - y + 60));
 
     // testo linguetta
     fill(m.testoColore);
@@ -276,28 +297,28 @@ function drawBuste() {
     textAlign(CENTER, CENTER);
     text(m.descrizione, tabX + tabW / 2, y - tabH / 2 + 1);
 
-    // etichetta sx
+    // etichetta sx allineata dentro la busta
     textStyle(NORMAL);
     textSize(textAnnotations - 1);
     textAlign(LEFT, TOP);
-    text(nf(i + 1, 2) + " - TEAM", margin, y + 14);
+    text(nf(i + 1, 2) + " - TEAM", bustaX + margin, y + 14);
 
     if (m.openOffset > 8) {
-      drawContenutoBusta(m, y, m.openOffset);
+      drawContenutoBusta(m, y, m.openOffset, bustaX, larghezzaBusta);
     }
 
     pop();
   }
 }
 
-function drawContenutoBusta(m, yBusta, altezzaAperta) {
+function drawContenutoBusta(m, yBusta, altezzaAperta, bustaX = 0, larghezzaBusta = width) {
   push();
 
   let areaY = yBusta + 36;
   let areaH = max(60, altezzaAperta - 52);
   let fotoSize = min(120, areaH) * 1.35;
-  let fotoX = width * 0.22;
-  let testoX = fotoX + fotoSize + 36;
+  let fotoX = bustaX + larghezzaBusta * 0.16;
+  let testoX = fotoX + fotoSize + 32;
 
   if (m.foto !== null) {
     let scala = min(fotoSize / m.foto.width, fotoSize / m.foto.height);
@@ -323,7 +344,6 @@ function drawContenutoBusta(m, yBusta, altezzaAperta) {
   noStroke();
   fill(m.testoColore);
   textAlign(LEFT, TOP);
-
 
   textStyle(BOLD);
   textSize(textBody);
@@ -368,7 +388,7 @@ function mousePressed() {
   }
 }
 
-// collegamento con style.css 
+// collegamento con style.css
 function loadStyle() {
   let css = getComputedStyle(document.documentElement);
   let text = (name) => css.getPropertyValue(name).trim();
