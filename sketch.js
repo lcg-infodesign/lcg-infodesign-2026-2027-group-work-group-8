@@ -453,7 +453,7 @@ function drawLibreriaMotivazioni() {
     let libriScaffale = ceil((counts[key] || 0) / GLIFO_VALE);
 
     // libri
-    fill(255);
+    fill("#ccb9d2");
     for (let g = 0; g < libriScaffale; g++) {
       //libro
       noStroke();
@@ -478,7 +478,7 @@ function drawLibreriaMotivazioni() {
   rect(width - timeline, headerHeight + margin + 2, timeline - margin, shelfStep);
   //libro
   noStroke();
-  fill(255);
+  fill("#ccb9d2");
   rect(width - timeline + margin, primoBookY, bookWidth, bookHeight, 2);
   //etichette
   fill(sfondo);
