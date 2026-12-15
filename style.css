@@ -27,7 +27,7 @@ canvas {
   background: transparent;  /* niente sfondo: si vede la barra disegnata nel canvas */
   border: none;             /* niente bordo */
   outline: none;            /* niente bordo blu quando si clicca */
-  color: white;             /* testo bianco */
+  color: rgb(255, 255, 255);             /* testo bianco */
   font-family: var(--font); /* stesso font del sito */
   font-size: 12px;
   font-weight: 700;         /* grassetto */
@@ -37,6 +37,6 @@ canvas {
 
 .ricerca::placeholder {
   color: white;             /* "SEARCH A TITLE" bianco */
-  opacity: 1;               /* pieno, non sbiadito */
+  opacity: 0.5;               /* pieno, non sbiadito */
 }
 

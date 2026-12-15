@@ -587,11 +587,21 @@ function drawLibreria() {
   }
 
   //libri
+  let libroHover = null;
+  if (libroSelezionato === null && mouseY > shelfTopY()) {
+    libroHover = trovaLibroSottoMouse();
+  }
+
   noStroke();
   for (let i = 0; i < libri.length; i++) {
     let libro = libri[i];
     if (libro.riga < primaRiga || libro.riga > ultimaRiga) continue;
     let boardY = top - scrollY + shelfHeight + libro.riga * rowH + rowH - shelfHeight;
+
+    //spostamento verso l'alto se il cursore è sopra questo libro
+    let offsetY = (libro === libroHover) ? -6 : 0;
+    let libroY = boardY - libro.h - 2 + offsetY;
+
     //libro
     let alfa = 255;
     if (libroEvidenziato !== null && libro !== libroEvidenziato) {
@@ -599,17 +609,18 @@ function drawLibreria() {
     }
     if (libro.colori.length > 1) {
       //più contesti: sfumatura tra i loro colori
-      rettangoloSfumato(libro.x, boardY - libro.h - 2, bookWidth, libro.h, libro.colori, alfa);
+      rettangoloSfumato(libro.x, libroY, bookWidth, libro.h, libro.colori, alfa);
     } else {
       let colore = color(libro.colore);
       colore.setAlpha(alfa);
       fill(colore);
-      rect(libro.x, boardY - libro.h - 2, bookWidth, libro.h, 2);
+      rect(libro.x, libroY, bookWidth, libro.h, 2);
     }
-    //etichette
+
+    //etichette (seguono lo stesso spostamento verticale)
     fill(sfondo);
-    rect(libro.x + 1, boardY + 5 - libro.h, bookWidth - 2, 3);
-    rect(libro.x, boardY - libro.h / 3, bookWidth, 8);
+    rect(libro.x + 1, boardY + 5 - libro.h + offsetY, bookWidth - 2, 3);
+    rect(libro.x, boardY - libro.h / 3 + offsetY, bookWidth, 8);
   }
 
   //lettere

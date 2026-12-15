@@ -237,23 +237,29 @@ function drawSchedaLibro() {
   let spazioScritte = autoreY + interlinea + 5 - boxY;
 
   //ETICHETTA ANNO
-  textSize(textAnnotations-2);
-  let textAnno = textWidth("UNTIL" + annoSelezionato) + 30;
+  let etanX = boxX + boxW - bordo - 30;
+  let etanY = boxY + bordo / 3;
+  let etanW = pagW / 18;
+  let etanTesto = "UNTIL " + annoSelezionato;
 
   push();
+  textSize(textAnnotations - 2);
+  textStyle(NORMAL);
+  let etanH = textWidth(etanTesto) + 20;
+
   stroke("#FAF9F6");
   strokeWeight(1);
   fill(libroSelezionato.colore);
-  rect(boxX + boxW - bordo - 30, boxY + bordo/3, pagW/18, textAnno);
+  rect(etanX, etanY, etanW, etanH);
 
-  translate(boxX + boxW - bordo - 30 + (boxY + bordo/3)/2, boxY + bordo/3 + textAnno/2);
+  // Centro esatto del rettangolo dell'etichetta
+  translate(etanX + etanW / 2, etanY + etanH / 2);
   rotate(HALF_PI);
-  textAlign(CENTER);
-  //titolo
+
   noStroke();
   fill(255);
-  textStyle(NORMAL);
-  text("UNTIL " + annoSelezionato, 0, pagW/4);
+  textAlign(CENTER, CENTER);
+  text(etanTesto, 0, 0);
   pop();
 
   // GRAFICO 1
