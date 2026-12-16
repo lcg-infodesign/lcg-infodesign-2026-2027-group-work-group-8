@@ -6,12 +6,12 @@ let lineColor = "#5d5b56";
 let crema = "#fdf6e3";
 
 // colori delle 6 buste
-let colBusta1 = "#681916";
-let colBusta2 = "#a4b2be";
-let colBusta3 = "#6e7c62";
-let colBusta4 = "#823b59";
-let colBusta5 = "#452c4c";
-let colBusta6 = "#cbc3a9";
+let colBusta1 = "#90a6ba";
+let colBusta2 = "#96849f";
+let colBusta3 = "#9c6284";
+let colBusta4 = "#ad515a";
+let colBusta5 = "#bd6941";
+let colBusta6 = "#d48c1e";
 
 // elementi stile in style.css (letti da loadstyle)
 let margin = 20;
@@ -108,6 +108,9 @@ let membri = [
 
 let bustaAperta = -1;
 let bustaHover = -1;
+
+// sfumatura delle buste
+let sfumatura = 0.15;  //quanto cambia il colore dall'alto (più chiaro) al basso (più scuro)
 
 async function setup() {
   loadStyle();
@@ -219,7 +222,7 @@ function drawIntestazione() {
 // disegno buste
 function drawBuste() {
   // regola qui il margine sinistro e destro delle buste
-  let margineBuste = margin * 3;
+  let margineBuste = margin * 8;
   let baseBustaX = margineBuste;
   let larghezzaBusta = max(220, width - margineBuste * 2);
 
@@ -279,17 +282,27 @@ function drawBuste() {
     let colBase = color(m.colore);
     let colFinale = (bustaHover === i) ? lerpColor(colBase, color(crema), 0.14) : colBase;
 
+    //sfumatura: in alto un po' più chiaro, in basso un po' più scuro, sempre sullo stesso tono
+    let colSopra = lerpColor(colFinale, color(255), sfumatura); //mescolato con un po' di bianco
+    let colSotto = lerpColor(colFinale, color(0), sfumatura);   //mescolato con un po' di nero
+
     push();
     noStroke();
-    fill(colFinale);
+    fill(colSopra); //la linguetta ha il colore della parte alta della busta
 
     // linguetta (sovrapposizione a busta)
     triangle(tabX - 0.5, y + 1, tabX + slant, y - tabH, tabX + slant + 0.5, y + 1);
     rect(tabX + slant - 0.5, y - tabH, max(0, tabW - slant * 2 + 1), tabH + 1);
     triangle(tabX + tabW - slant - 0.5, y + 1, tabX + tabW - slant, y - tabH, tabX + tabW + 0.5, y + 1);
 
-    // busta con margine laterale sfalsato
-    rect(bustaX, y, larghezzaBusta, max(0, height - y + 60));
+    // busta con margine laterale sfalsato, sfumata dall'alto verso il basso
+    let nextY = (i < membri.length - 1) ? posizioniY[i + 1] : height; //dove inizia la busta dopo
+    let parteVisibile = max(1, nextY - y); //pezzo di busta che si vede prima della busta successiva
+    rettangoloSfumato(bustaX, y, larghezzaBusta, parteVisibile, colSopra, colSotto);
+
+    // il resto della busta (coperto dalle altre) prosegue con il colore scuro fino al fondo
+    fill(colSotto);
+    rect(bustaX, nextY, larghezzaBusta, max(0, height - nextY));
 
     // testo linguetta
     fill(m.testoColore);
@@ -309,6 +322,14 @@ function drawBuste() {
     }
 
     pop();
+  }
+}
+
+//rettangolo con una sfumatura dall'alto verso il basso, disegnato a strisce sottili
+function rettangoloSfumato(x, y, w, h, colSopra, colSotto) {
+  for (let i = 0; i < h; i += 2) {
+    fill(lerpColor(colSopra, colSotto, i / h)); //i / h va da 0 (in alto) a 1 (in basso)
+    rect(x, y + i, w, 3); //alta 3 invece di 2: si sovrappone alla striscia sotto, niente righine vuote
   }
 }
 
