@@ -697,44 +697,69 @@ function drawLegenda() {
   let box1W = 330;
   rect(margin, y0 + 12, box1W, legendH - 24, 14);
 
-  //quattro libri di esempio con altezze diverse
+  //libri di esempio con altezze diverse
   noStroke();
   fill(colSchool);
   rect(margin + 22 + 11, midY -20, bookWidth, legendH/2, 2);
   fill(header);//etichette
   rect(margin + 22 + 11 + 1, midY -20 + 5, bookWidth-2, 3);
-  rect(margin + 22 + 11, midY -21 + 25, bookWidth, 8);
+  rect(margin + 22 + 11, midY -22 + 25, bookWidth, 8);
 
-  fill(colPublic);
+  fill(colSchool);
   rect(margin + 22 + 22, midY + 14 - 22, bookWidth, legendH/3, 2);
   fill(header);//etichette
   rect(margin + 22 + 22 + 1, midY + 14 - 22 + 5, bookWidth-2, 3);
-  rect(margin + 22 + 22, midY -19 + 25, bookWidth, 8);
+  rect(margin + 22 + 22, midY -22 + 25, bookWidth, 8);
 
-  fill(colPrison);
+  fill(colSchool);
   rect(margin + 22 + 22 + 11, midY + 14 - 38, bookWidth, legendH/2 +4, 2);
   fill(header);//etichette
   rect(margin + 22 + 22 + 11 + 1, midY + 14 - 38 + 5, bookWidth-2, 3);
   rect(margin + 22 + 22 + 11, midY -22 + 25, bookWidth, 8);
 
+    fill(colSchool);
+  rect(margin + 22 + 22 + 22, midY + 15 - 28, bookWidth, 28, 2);
+  fill(header);//etichette
+  rect(margin + 22 + 22 + 22 + 1, midY + 15 - 28 + 5, bookWidth-2, 3);
+  rect(margin + 22 + 22 + 22, midY -22 + 25, bookWidth, 8);
+
+  fill(colSchool);
+  rect(margin + 22 + 22 + 22 + 11, midY + 15 - 32, bookWidth, 32, 2);
+  fill(header);//etichette
+  rect(margin + 22 + 22 + 22 + 11 + 1, midY + 15 - 32 + 5, bookWidth-2, 3);
+  rect(margin + 22 + 22 + 22 + 11, midY -22 + 25, bookWidth, 8);
+
+  fill(colSchool);
+  rect(margin + 22 + 22 + 22 + 22, midY -20, bookWidth, legendH/2, 2);
+  fill(header);//etichette
+  rect(margin + 22 + 22 + 22 + 22 + 1, midY -20 + 5, bookWidth-2, 3);
+  rect(margin + 22 + 22 + 22 + 22, midY -22 + 25, bookWidth, 8);
+
   fill(255);
   textStyle(NORMAL);
   textSize(textAnnotations);
   textAlign(LEFT, CENTER);
-  text("Book height = total bans per title", margin + 90, midY);
+  text("BOOK HEIGHT = TOTAL BANS PER TITLE", margin + 120, midY);
 
   //riquadro 2: colore uguale al contesto di censura
-  let box2X = margin + box1W + 20;
+  let lunghezzaTesto1 = textWidth("Book height = total bans per title"); 
+  fill(255);
+  textStyle(NORMAL);
+  textSize(textAnnotations);
+  textAlign(LEFT, CENTER);
+  text("CENSORSHIP CONTEXT", margin + 90 + lunghezzaTesto1 + 80, midY);
+
+  let box2X = margin + box1W + 100;
   noFill();
   stroke(sfondo);
   rect(box2X, y0 + 12, width - box2X - margin, legendH - 24, 14);
-
+  
   //contesti: ogni nome scritto sopra un blocco del suo colore
   //"più contesti" non serve: si capisce dalla sfumatura dei libri
   noStroke();
   let nomi = ["School", "Public Library", "Prison"];
   let colori = [colSchool, colPublic, colPrison];
-  let x = box2X + 22; //dove inizia il primo blocco
+  let x = box2X + 140; //dove inizia il primo blocco
   for (let i = 0; i < nomi.length; i++) {
     let bloccoW = textWidth(nomi[i]) + 24; //il blocco è largo quanto la scritta più 12 px per lato
 
