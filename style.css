@@ -31,12 +31,12 @@ canvas {
   font-family: var(--font); /* stesso font del sito */
   font-size: 12px;
   font-weight: 700;         /* grassetto */
+  word-spacing: -4px;       /* spazio tra le parole più stretto (il valore negativo lo riduce) */
   padding: 0 12px;          /* 12 px di spazio a sinistra, come lo "SEARCH" di prima */
   z-index: 10;              /* sta sopra il canvas */
 }
 
 .ricerca::placeholder {
   color: white;             /* "SEARCH A TITLE" bianco */
-  opacity: 0.5;               /* pieno, non sbiadito */
+  opacity: 0.5;             /* sbiadito a metà */
 }
-

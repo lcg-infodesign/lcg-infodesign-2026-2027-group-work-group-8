@@ -160,6 +160,7 @@ function accorciaTesto(testo, maxSpazio) {
 // ---DISEGNO SCHEDA LIBRO---
 
 function drawSchedaLibro() {
+   drawingContext.wordSpacing = "-3px"; //parole più vicine in tutte le scritte del canvas
   if (libroSelezionato === null) return;
 
   let indice = indiceLibroSelezionato();
