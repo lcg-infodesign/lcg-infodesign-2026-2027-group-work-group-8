@@ -43,7 +43,7 @@ let sezioni = [
   },
   {
     etichetta: "SOURCES",
-    colore: "#96849f", //colore della copertina
+    colore: "#9589a3", //colore della copertina
     titolo: "SOURCES",
     paragrafi: [
       "Forbidden Pages is based on the \"Banned Index,\" a dataset created and maintained by The Banned Index (bannedindex.org), represented by Lynda Hartup. Banned Index is a real-time, publicly accessible database that tracks book bans and challenges across the United States. Its goal is to make censorship traceable: every ban is sourced, verified and linked to its original documentation, so that anyone, from journalists to researchers to readers, can check where it comes from. Alongside individual bans, the project also follows the laws, lawsuits and organizations that shape which books reach readers.",
@@ -52,7 +52,7 @@ let sezioni = [
   },
   {
     etichetta: "STRUCTURE",
-    colore: "#9c6284", //colore della copertina
+    colore: "#9c6486", //colore della copertina
     titolo: "DATASET STRUCTURE",
     paragrafi: [
       "Each record in the dataset has a unique ID (ban id) and clear details about the banned book, including its title (book title) and author or editor (book author, or None / Unknown). It also records where and how the ban took place: the local institution (jurisdiction, such as a school district, prison department, or library system), the US state (state or province), the country (country), the level of administration (jurisdiction type), and the type of facility (ban type). Finally, each entry tracks the outcome (status), key dates (date reported, date effective, date resolved), the reason categories (reason categories), and a link to the original source (source url)."
@@ -60,7 +60,7 @@ let sezioni = [
   },
   {
     etichetta: "PROCESSING",
-    colore: "#ad515a", //colore della copertina
+    colore: "#a14870", //colore della copertina
     titolo: "DATA PROCESSING",
     paragrafi: [
       "From the original 37,250 records we kept only those from the United States between 2000 and 2026, resulting in 35,723 ban records covering 19,994 distinct titles. Many records report more than one reason category: in those cases a book [appears on every shelf it belongs to / is placed on the shelf of its first reason]. Records with no reason at all were [excluded from the visualization / grouped under \"unspecified\"]."
@@ -68,7 +68,7 @@ let sezioni = [
   },
   {
     etichetta: "CATEGORIES",
-    colore: "#bd6941", //colore della copertina
+    colore: "#af5556", //colore della copertina
     titolo: "READING THE CATEGORIES",
     paragrafi: [
       "Most reason categories come from challenges raised by parents, groups or officials. Two of them work differently. \"Legal compliance\" collects books removed to comply with state laws such as Texas SB 13 and Tennessee HB 843, without an individual challenge. \"Unspecified\" collects records where the source does not state a reason, mostly lists from the Texas prison system (TDCJ) and the Florida Department of Education."
@@ -76,7 +76,7 @@ let sezioni = [
   },
   {
     etichetta: "LIMITS",
-    colore: "#d48c1e", //colore della copertina
+    colore: "#ba6545", //colore della copertina
     titolo: "LIMITS OF THE RECORD",
     paragrafi: [
       "The dataset reflects significant geographic disparities in how book bans are documented. In states such as Florida and Texas, Freedom to Read Foundation members regularly submit Freedom of Information Act (FOIA) requests to build comprehensive records, whereas other states rely mostly on local press coverage. For this reason, the number of bans in each state shows how well it is documented, not necessarily how much censorship happens there. Recognizing these reporting asymmetries led us to narrow our scope exclusively to records within the United States. Two more limits should be kept in mind: most bans for sexual content, drugs or violence come from prison lists rather than schools, and most records do not say who requested the ban, so this information is not shown in the visualization."
@@ -84,7 +84,7 @@ let sezioni = [
   },
   {
     etichetta: "VISUAL",
-    colore: "#7f8f6a", //colore della copertina
+    colore: "#c2713a", //colore della copertina
     titolo: "VISUAL ARCHITECTURE",
     paragrafi: [
       "After cleaning and organizing the data, we built a visual system with three levels of exploration, inspired by a physical library and an open book:",
@@ -97,7 +97,7 @@ let sezioni = [
   },
   {
     etichetta: "TOOLS",
-    colore: "#6f7f99", //colore della copertina
+    colore: "#d48c1e", //colore della copertina
     titolo: "TOOLS AND REFERENCE",
     paragrafi: [
       "The website was designed and coded with p5.js, HTML and CSS. Data were retrieved from Banned Index (bannedindex.org) on [date] and filtered to include only US records from 2000 to 2026.",
@@ -121,6 +121,7 @@ async function setup() {
 
 function draw() {
   if (!pronto) return; //aspetta che il setup abbia caricato font e stile
+   drawingContext.wordSpacing = "-3px"; //parole più vicine in tutte le scritte del canvas
 
   background(sfondo);
   noStroke();

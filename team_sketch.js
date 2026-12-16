@@ -129,6 +129,7 @@ async function setup() {
 }
 
 function draw() {
+   drawingContext.wordSpacing = "-3px"; //parole più vicine in tutte le scritte del canvas
   background(sfondo);
   noStroke();
 
